@@ -200,12 +200,14 @@ class QuadrupleMatrixSolver extends MatrixSolver {
 
 
   Quadruple[][] multiply(Quadruple[][] factor) {
+    // The columns of the factor become rows, so that the inner loop goes along two arrays, with fewer cache misses
+    final Quadruple[][] transposed = transpose(factor);
     final Quadruple[][] product = new Quadruple[size][size];
     final Quadruple[] prodVector = new Quadruple[size];
     for (int i = 0; i < size; i++) {
       for (int j = 0; j < size; j++) {
         for (int k = 0; k < size; k++) {
-          prodVector[k] = Quadruple.multiply(matrix[i][k], factor[k][j]);
+          prodVector[k] = Quadruple.multiply(matrix[i][k], transposed[j][k]);
         }
         product[i][j] = sumOfVector(prodVector);
       }

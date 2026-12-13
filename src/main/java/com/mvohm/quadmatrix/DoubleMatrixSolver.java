@@ -18,6 +18,8 @@
 
 package com.mvohm.quadmatrix;
 
+import java.util.Arrays;
+
 import com.mvohm.quadmatrix.Matrix.ErrorCodes;
 import com.mvohm.quadruple.Quadruple;
 
@@ -199,18 +201,37 @@ class DoubleMatrixSolver extends MatrixSolver {
   /*********************************************************************************/
 
 
+  /**
+   * Multiplies the matrix by the given factor.
+   * Each element of the product is a Kahan sum of {@code matrix[i][k] * factor[k][j]} over {@code k}, but the sums
+   * of an entire row are accumulated simultaneously, so that the inner loop goes along the rows of the arrays
+   * and its iterations don't depend on each other. This is many times faster than computing the sums one by one,
+   * and the results are exactly the same.
+   */
   double[][] multiply(double[][] factor) {
     final double[][] product = new double[size][size];
-    final double[] prodVector = new double[size];
+    final double[] corrections = new double[size];
     for (int i = 0; i < size; i++) {
-      for (int j = 0; j < size; j++) {
-        for (int k = 0; k < size; k++) {
-          prodVector[k] = matrix[i][k] * factor[k][j];
-        }
-        product[i][j] = sumOfVector(prodVector);
+      Arrays.fill(corrections, 0.0);
+      for (int k = 0; k < size; k++) {
+        addProduct(product[i], corrections, matrix[i][k], factor[k]);
       }
     }
     return product;
+  }
+
+  /**
+   * Adds the product of the given row by the scalar to the sums, with Kahan summation.
+   * @param sums the sums to add to
+   * @param corrections the corrections of the corresponding sums
+   */
+  private static void addProduct(double[] sums, double[] corrections, double scalar, double[] row) {
+    for (int j = 0; j < sums.length; j++) {
+      final double y = scalar * row[j] - corrections[j];
+      final double t = sums[j] + y;
+      corrections[j] = (t - sums[j]) - y;
+      sums[j] = t;
+    }
   }
 
   double[] multiply(double[] factor) {

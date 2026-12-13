@@ -200,12 +200,14 @@ class BigDecimalMatrixSolver extends MatrixSolver {
 
 
   BigDecimal[][] multiply(BigDecimal[][] factor) {
+    // The columns of the factor become rows, so that the inner loop goes along two arrays, with fewer cache misses
+    final BigDecimal[][] transposed = transpose(factor);
     final BigDecimal[][] product = new BigDecimal[size][size];
     final BigDecimal[] prodVector = new BigDecimal[size];
     for (int i = 0; i < size; i++) {
       for (int j = 0; j < size; j++) {
         for (int k = 0; k < size; k++) {
-          prodVector[k] = matrix[i][k].multiply(factor[k][j], mc);
+          prodVector[k] = matrix[i][k].multiply(transposed[j][k], mc);
         }
         product[i][j] = sumOfVector(prodVector);
       }
