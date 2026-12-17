@@ -1212,7 +1212,7 @@ public abstract class Matrix {
     if (data.length == 0)
       throwMatrixDataIsEmpty();
     for (int i = 0; i < data.length; i++) {
-      if (data == null || data[i].length != data.length)
+      if (data[i] == null || data[i].length != data.length)
         throwMatrixDataIsNonSquare();
       for (int j = 0; j < data.length; j++) {
         if (!Double.isFinite(data[i][j]))
@@ -1226,16 +1226,13 @@ public abstract class Matrix {
     if (data.length == 0)
       throwMatrixDataIsEmpty();
     for (int i = 0; i < data.length; i++) {
-      if (data == null || data[i].length != data.length)
+      if (data[i] == null || data[i].length != data.length)
         throwMatrixDataIsNonSquare();
       for (int j = 0; j < data.length; j++) {
         if (data[i][j] == null)
           throwNullInMatrixData();
-        if (data[i][j] instanceof Quadruple) {
-          final Quadruple q = (Quadruple)data[i][j];
-          if (q.isInfinite() || q.isNaN())
-            throwNaNOrInfinityInMatrixData();
-        }
+        if (isNaNOrInfinity(data[i][j]))
+          throwNaNOrInfinityInMatrixData();
       }
     }
   }
@@ -1271,11 +1268,8 @@ public abstract class Matrix {
     for (int i = 0; i < size; i++) {
       if (vector[i] == null)
         throwNullInVector(callerName);
-      if (vector[i] instanceof Quadruple) {
-        final Quadruple q = (Quadruple)vector[i];
-        if (q.isInfinite() || q.isNaN())
-          throwNaNOrInfinityInVectot(callerName);
-      }
+      if (isNaNOrInfinity(vector[i]))
+        throwNaNOrInfinityInVectot(callerName);
     }
   }
 
@@ -1312,11 +1306,8 @@ public abstract class Matrix {
       for (int j = 0; j < size; j++) {
         if (matrix[i][j] == null)
           throwNullInMatrix(callerName);
-        if (matrix[i][j] instanceof Quadruple) {
-          final Quadruple q = (Quadruple)matrix[i][j];
-          if (q.isInfinite() || q.isNaN())
-            throwNaNOrInfinityInMatrix(callerName);
-        }
+        if (isNaNOrInfinity(matrix[i][j]))
+          throwNaNOrInfinityInMatrix(callerName);
       }
     }
   }
@@ -1324,6 +1315,18 @@ public abstract class Matrix {
   /*###############################################################################
    * Private members
    ###############################################################################*/
+
+  /**
+   * Checks whether the given value is NaN or Infinity. A finite {@code Quadruple} may exceed the range of {@code double},
+   * so it's not converted; the types other than {@code Quadruple}, {@code Double} and {@code Float} have no such values
+   */
+  private static boolean isNaNOrInfinity(Number value) {
+    if (value instanceof Quadruple) {
+      final Quadruple q = (Quadruple)value;
+      return q.isInfinite() || q.isNaN();
+    }
+    return (value instanceof Double || value instanceof Float) && !Double.isFinite(value.doubleValue());
+  }
 
   private static void checkThatVectorIsNotNull(Object vector, String callerName) {
     checkThatArgumentIsNotNull(vector, "The vector passed to " + callerName);

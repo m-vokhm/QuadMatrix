@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 492" width="860" height="492" role="img">
+<title>Time per operation, matrices 400 x 400</title><style>
+  svg { --bg:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e6e6e6; --s1:#257de0; --s2:#f47230; --s3:#00b894 }
+  @media (prefers-color-scheme: dark) {
+    svg { --bg:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#333333; --s1:#338ced; --s2:#e76624; --s3:#00a888 }
+  }
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; fill: var(--ink) }
+  .t { font-size: 18px; font-weight: 600 } .m { fill: var(--ink2) } .g { stroke: var(--grid); stroke-width: 1 }
+  circle { stroke-width: 2 }
+  .d0 { fill: var(--bg); stroke: var(--ink2) } .d1 { fill: var(--s1); stroke: var(--s1) } .d2 { fill: var(--s2); stroke: var(--s2) }
+  .d3 { fill: var(--s3); stroke: var(--s3) } .d4 { fill: var(--bg); stroke: var(--s3) }
+</style>
+<rect width="860" height="492" rx="6" style="fill:var(--bg)"/>
+<text class="t" x="20" y="32">Time per operation, matrices 400 x 400</text><text class="m" x="20" y="54">Logarithmic scale, less is better</text>
+<circle class="d0" cx="27" cy="81" r="5"/><text x="39" y="86">JAMA</text>
+<circle class="d1" cx="98" cy="81" r="5"/><text x="110" y="86">DoubleMatrix</text>
+<circle class="d2" cx="228" cy="81" r="5"/><text x="240" y="86">QuadrupleMatrix</text>
+<circle class="d3" cx="378" cy="81" r="5"/><text x="390" y="86">BigDecimalMatrix (40)</text>
+<circle class="d4" cx="566" cy="81" r="5"/><text x="578" y="86">BigDecimalMatrix (80)</text>
+<line class="g" x1="178.0" x2="178.0" y1="112" y2="454"/><text class="m" x="178.0" y="474" text-anchor="middle">1 ms</text>
+<line class="g" x1="286.7" x2="286.7" y1="112" y2="454"/><text class="m" x="286.7" y="474" text-anchor="middle">10 ms</text>
+<line class="g" x1="395.3" x2="395.3" y1="112" y2="454"/><text class="m" x="395.3" y="474" text-anchor="middle">100 ms</text>
+<line class="g" x1="504.0" x2="504.0" y1="112" y2="454"/><text class="m" x="504.0" y="474" text-anchor="middle">1 s</text>
+<line class="g" x1="612.7" x2="612.7" y1="112" y2="454"/><text class="m" x="612.7" y="474" text-anchor="middle">10 s</text>
+<line class="g" x1="721.3" x2="721.3" y1="112" y2="454"/><text class="m" x="721.3" y="474" text-anchor="middle">100 s</text>
+<line class="g" x1="830.0" x2="830.0" y1="112" y2="454"/><text class="m" x="830.0" y="474" text-anchor="middle">1000 s</text>
+<line class="g" x1="20" x2="830" y1="150.0" y2="150.0"/><text x="164" y="136.0" text-anchor="end">Ax = b</text>
+<circle class="d0" cx="293.8" cy="123.0" r="5"/>
+<circle class="d1" cx="244.6" cy="139.0" r="5"/>
+<circle class="d2" cx="478.3" cy="131.0" r="5"/>
+<circle class="d3" cx="611.3" cy="123.0" r="5"/>
+<circle class="d4" cx="626.0" cy="139.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="188.0" y2="188.0"/><text x="164" y="174.0" text-anchor="end">Ax = b, accurate</text>
+<circle class="d1" cx="284.6" cy="177.0" r="5"/>
+<circle class="d2" cx="489.9" cy="169.0" r="5"/>
+<circle class="d3" cx="618.4" cy="161.0" r="5"/>
+<circle class="d4" cx="632.8" cy="177.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="226.0" y2="226.0"/><text x="164" y="212.0" text-anchor="end">Ax = b, SPD</text>
+<circle class="d0" cx="261.3" cy="199.0" r="5"/>
+<circle class="d1" cx="260.5" cy="215.0" r="5"/>
+<circle class="d2" cx="461.5" cy="207.0" r="5"/>
+<circle class="d3" cx="570.8" cy="199.0" r="5"/>
+<circle class="d4" cx="589.4" cy="215.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="264.0" y2="264.0"/><text x="164" y="250.0" text-anchor="end">Ax = b, SPD, accurate</text>
+<circle class="d1" cx="291.2" cy="253.0" r="5"/>
+<circle class="d2" cx="474.2" cy="245.0" r="5"/>
+<circle class="d3" cx="582.0" cy="237.0" r="5"/>
+<circle class="d4" cx="599.3" cy="253.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="302.0" y2="302.0"/><text x="164" y="288.0" text-anchor="end">AX = B</text>
+<circle class="d0" cx="353.7" cy="275.0" r="5"/>
+<circle class="d1" cx="339.7" cy="291.0" r="5"/>
+<circle class="d2" cx="546.0" cy="283.0" r="5"/>
+<circle class="d3" cx="676.5" cy="275.0" r="5"/>
+<circle class="d4" cx="691.2" cy="291.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="340.0" y2="340.0"/><text x="164" y="326.0" text-anchor="end">AX = B, accurate</text>
+<circle class="d1" cx="468.3" cy="329.0" r="5"/>
+<circle class="d2" cx="715.1" cy="321.0" r="5"/>
+<circle class="d3" cx="808.5" cy="313.0" r="5"/>
+<circle class="d4" cx="818.7" cy="329.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="378.0" y2="378.0"/><text x="164" y="364.0" text-anchor="end">Inversion</text>
+<circle class="d0" cx="353.5" cy="351.0" r="5"/>
+<circle class="d1" cx="337.8" cy="367.0" r="5"/>
+<circle class="d2" cx="539.0" cy="359.0" r="5"/>
+<circle class="d3" cx="663.0" cy="351.0" r="5"/>
+<circle class="d4" cx="677.7" cy="367.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="416.0" y2="416.0"/><text x="164" y="402.0" text-anchor="end">Inversion, accurate</text>
+<circle class="d1" cx="465.6" cy="405.0" r="5"/>
+<circle class="d2" cx="701.2" cy="397.0" r="5"/>
+<circle class="d3" cx="803.3" cy="389.0" r="5"/>
+<circle class="d4" cx="808.6" cy="405.0" r="5"/>
+<line class="g" x1="20" x2="830" y1="454.0" y2="454.0"/><text x="164" y="440.0" text-anchor="end">Multiplication</text>
+<circle class="d0" cx="350.3" cy="427.0" r="5"/>
+<circle class="d1" cx="298.0" cy="443.0" r="5"/>
+<circle class="d2" cx="562.1" cy="435.0" r="5"/>
+<circle class="d3" cx="667.6" cy="427.0" r="5"/>
+<circle class="d4" cx="668.1" cy="443.0" r="5"/>
+</svg>

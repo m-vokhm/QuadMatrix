@@ -246,6 +246,7 @@ public class DoubleMatrixEnvelopeTests {
    *  -- DoubleMatrix(double[][]) throws NullPointerException when called with null
    *  -- DoubleMatrix(double[][]) throws IllegalArgumentException when given an empty array
    *  -- DoubleMatrix(double[][]) throws IllegalArgumentException when given a non-square array
+   *  -- DoubleMatrix(double[][]) throws IllegalArgumentException if one of the rows is null
    *  -- DoubleMatrix(double[][]) throws IllegalArgumentException if the argument contains NaN
    *  -- DoubleMatrix(double[][]) throws IllegalArgumentException if the argument contains infinity
    *  -- DoubleMatrix(double[][]) creates a matrix whose size equal the source's size
@@ -289,6 +290,21 @@ public class DoubleMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new DoubleMatrix(NONSQUARE_ARRAY),
         "Constructor DoubleMatrix(double[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("DoubleMatrix(double[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithDoubleArrayWithNullRowThrowsException() {
+    final double[][] badMatrixData = deepCopyOf(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new DoubleMatrix(badMatrixData),
+        "Constructor DoubleMatrix(double[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
@@ -420,6 +436,7 @@ public class DoubleMatrixEnvelopeTests {
    *  -- DoubleMatrix(Quadruple[][]) throws NullPointerException when called with null
    *  -- DoubleMatrix(Quadruple[][]) throws IllegalArgumentException when given an empty array
    *  -- DoubleMatrix(Quadruple[][]) throws IllegalArgumentException when given a non-square array
+   *  -- DoubleMatrix(Quadruple[][]) throws IllegalArgumentException if one of the rows is null
    *  -- DoubleMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains NaN
    *  -- DoubleMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains infinity
    *  -- DoubleMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains null
@@ -465,6 +482,21 @@ public class DoubleMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new DoubleMatrix(sourceData),
         "Constructor DoubleMatrix(Quadruple[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("DoubleMatrix(Quadruple[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithQuadrupleArrayWithNullRowThrowsException() {
+    final Quadruple[][] badMatrixData = convertToQuadruples(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new DoubleMatrix(badMatrixData),
+        "Constructor DoubleMatrix(Quadruple[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
@@ -611,6 +643,7 @@ public class DoubleMatrixEnvelopeTests {
    *  -- DoubleMatrix(BigDecimal[][]) throws NullPointerException when called with null
    *  -- DoubleMatrix(BigDecimal[][]) throws IllegalArgumentException when given an empty array
    *  -- DoubleMatrix(BigDecimal[][]) throws IllegalArgumentException when given a non-square array
+   *  -- DoubleMatrix(BigDecimal[][]) throws IllegalArgumentException if one of the rows is null
    *  -- DoubleMatrix(BigDecimal[][]) throws IllegalArgumentException if the argument contains null
    *  -- DoubleMatrix(BigDecimal[][]) creates a matrix whose size equal the source's size
    *  -- DoubleMatrix(BigDecimal[][]) sets scaling to true, when default scaling is set to true
@@ -655,6 +688,21 @@ public class DoubleMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new DoubleMatrix(sourceData),
         "Constructor DoubleMatrix(BigDecimal[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("DoubleMatrix(BigDecimal[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithBigDecimalArrayWithNullRowThrowsException() {
+    final BigDecimal[][] badMatrixData = convertToBigDecimals(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new DoubleMatrix(badMatrixData),
+        "Constructor DoubleMatrix(BigDecimal[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").

@@ -305,6 +305,7 @@ public class BigDecimalMatrixEnvelopeTests {
    *  -- BigDecimalMatrix(double[][]) throws NullPointerException when called with null
    *  -- BigDecimalMatrix(double[][]) throws IllegalArgumentException when given an empty array
    *  -- BigDecimalMatrix(double[][]) throws IllegalArgumentException when given a non-square array
+   *  -- BigDecimalMatrix(double[][]) throws IllegalArgumentException if one of the rows is null
    *  -- BigDecimalMatrix(double[][]) throws IllegalArgumentException if the argument contains NaN
    *  -- BigDecimalMatrix(double[][]) throws IllegalArgumentException if the argument contains infinity
    *  -- BigDecimalMatrix(double[][]) creates a matrix whose size equal the source's size
@@ -350,6 +351,21 @@ public class BigDecimalMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new BigDecimalMatrix(NONSQUARE_ARRAY),
         "Constructor BigDecimalMatrix(double[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("BigDecimalMatrix(double[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithDoubleArrayWithNullRowThrowsException() {
+    final double[][] badMatrixData = deepCopyOf(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new BigDecimalMatrix(badMatrixData),
+        "Constructor BigDecimalMatrix(double[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
@@ -506,6 +522,7 @@ public class BigDecimalMatrixEnvelopeTests {
    *  -- BigDecimalMatrix(Quadruple[][]) throws NullPointerException when called with null
    *  -- BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException when given an empty array
    *  -- BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException when given a non-square array
+   *  -- BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException if one of the rows is null
    *  -- BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains NaN
    *  -- BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains infinity
    *  -- BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains null
@@ -553,6 +570,21 @@ public class BigDecimalMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new BigDecimalMatrix(sourceData),
         "Constructor BigDecimalMatrix(Quadruple[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("BigDecimalMatrix(Quadruple[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithQuadrupleArrayWithNullRowThrowsException() {
+    final Quadruple[][] badMatrixData = convertToQuadruples(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new BigDecimalMatrix(badMatrixData),
+        "Constructor BigDecimalMatrix(Quadruple[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
@@ -725,6 +757,7 @@ public class BigDecimalMatrixEnvelopeTests {
    *  -- BigDecimalMatrix(BigDecimal[][]) throws NullPointerException when called with null
    *  -- BigDecimalMatrix(BigDecimal[][]) throws IllegalArgumentException when given an empty array
    *  -- BigDecimalMatrix(BigDecimal[][]) throws IllegalArgumentException when given a non-square array
+   *  -- BigDecimalMatrix(BigDecimal[][]) throws IllegalArgumentException if one of the rows is null
    *  -- BigDecimalMatrix(BigDecimal[][]) throws IllegalArgumentException if the argument contains null
    *  -- BigDecimalMatrix(BigDecimal[][]) creates a matrix whose size equal the source's size
    *  -- BigDecimalMatrix(BigDecimal[][]) sets scaling to true, when default scaling is set to true
@@ -771,6 +804,21 @@ public class BigDecimalMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new BigDecimalMatrix(sourceData),
         "Constructor BigDecimalMatrix(BigDecimal[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("BigDecimalMatrix(BigDecimal[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithBigDecimalArrayWithNullRowThrowsException() {
+    final BigDecimal[][] badMatrixData = convertToBigDecimals(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new BigDecimalMatrix(badMatrixData),
+        "Constructor BigDecimalMatrix(BigDecimal[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").

@@ -246,6 +246,7 @@ public class QuadrupleMatrixEnvelopeTests {
    *  -- QuadrupleMatrix(double[][]) throws NullPointerException when called with null
    *  -- QuadrupleMatrix(double[][]) throws IllegalArgumentException when given an empty array
    *  -- QuadrupleMatrix(double[][]) throws IllegalArgumentException when given a non-square array
+   *  -- QuadrupleMatrix(double[][]) throws IllegalArgumentException if one of the rows is null
    *  -- QuadrupleMatrix(double[][]) throws IllegalArgumentException if the argument contains NaN
    *  -- QuadrupleMatrix(double[][]) throws IllegalArgumentException if the argument contains infinity
    *  -- QuadrupleMatrix(double[][]) creates a matrix whose size equal the source's size
@@ -289,6 +290,21 @@ public class QuadrupleMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new QuadrupleMatrix(NONSQUARE_ARRAY),
         "Constructor QuadrupleMatrix(double[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("QuadrupleMatrix(double[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithDoubleArrayWithNullRowThrowsException() {
+    final double[][] badMatrixData = deepCopyOf(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new QuadrupleMatrix(badMatrixData),
+        "Constructor QuadrupleMatrix(double[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
@@ -420,6 +436,7 @@ public class QuadrupleMatrixEnvelopeTests {
    *  -- QuadrupleMatrix(Quadruple[][]) throws NullPointerException when called with null
    *  -- QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException when given an empty array
    *  -- QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException when given a non-square array
+   *  -- QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException if one of the rows is null
    *  -- QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains NaN
    *  -- QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains infinity
    *  -- QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException if the argument contains null
@@ -465,6 +482,21 @@ public class QuadrupleMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new QuadrupleMatrix(sourceData),
         "Constructor QuadrupleMatrix(Quadruple[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("QuadrupleMatrix(Quadruple[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithQuadrupleArrayWithNullRowThrowsException() {
+    final Quadruple[][] badMatrixData = convertToQuadruples(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new QuadrupleMatrix(badMatrixData),
+        "Constructor QuadrupleMatrix(Quadruple[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
@@ -611,6 +643,7 @@ public class QuadrupleMatrixEnvelopeTests {
    *  -- QuadrupleMatrix(BigDecimal[][]) throws NullPointerException when called with null
    *  -- QuadrupleMatrix(BigDecimal[][]) throws IllegalArgumentException when given an empty array
    *  -- QuadrupleMatrix(BigDecimal[][]) throws IllegalArgumentException when given a non-square array
+   *  -- QuadrupleMatrix(BigDecimal[][]) throws IllegalArgumentException if one of the rows is null
    *  -- QuadrupleMatrix(BigDecimal[][]) throws IllegalArgumentException if the argument contains null
    *  -- QuadrupleMatrix(BigDecimal[][]) creates a matrix whose size equal the source's size
    *  -- QuadrupleMatrix(BigDecimal[][]) sets scaling to true, when default scaling is set to true
@@ -655,6 +688,21 @@ public class QuadrupleMatrixEnvelopeTests {
     final Throwable expectedException = assertThrows( IllegalArgumentException.class,
         () -> new QuadrupleMatrix(sourceData),
         "Constructor QuadrupleMatrix(BigDecimal[][]) should throw IllegalArgumentException when given a non-square array");
+
+    assertThat(expectedException.getMessage().toLowerCase()).
+        withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
+        contains("can't create matrix").contains("must be square");
+  }
+
+  @Test
+  @DisplayName("QuadrupleMatrix(BigDecimal[][]) throws IllegalArgumentException if one of the rows is null")
+  void testConstructorWithBigDecimalArrayWithNullRowThrowsException() {
+    final BigDecimal[][] badMatrixData = convertToBigDecimals(SAMPLE_MATRIX_DATA);
+    badMatrixData[1] = null;
+
+    final Throwable expectedException = assertThrows( IllegalArgumentException.class,
+        () -> new QuadrupleMatrix(badMatrixData),
+        "Constructor QuadrupleMatrix(BigDecimal[][]) should throw IllegalArgumentException if one of the rows is null");
 
     assertThat(expectedException.getMessage().toLowerCase()).
         withFailMessage("Exception message should contain 'Can't create matrix' and 'must be square'").
