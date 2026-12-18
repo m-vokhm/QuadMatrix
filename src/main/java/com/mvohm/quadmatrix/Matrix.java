@@ -21,6 +21,7 @@ package com.mvohm.quadmatrix;
 import java.math.BigDecimal;
 import java.util.Objects;
 
+import com.mvohm.quadruple.QuadValue;
 import com.mvohm.quadruple.Quadruple;
 
 // Started 21.06.20 10:05:16
@@ -40,6 +41,14 @@ import com.mvohm.quadruple.Quadruple;
  * </ul>
  * Instances of the matrix are immutable; all operations whose results are matrices
  * create and return new instances representing the resulting matrices.
+ * <p>
+ * The elements of the arguments of types {@code Number[]} and {@code Number[][]} must all be of the same type,
+ * one of {@link Double}, {@link BigDecimal}, {@link Quadruple} and {@link QuadValue} (the immutable counterpart
+ * of {@code Quadruple}, since Quadruple 1.4.0); the type of the array itself doesn't matter, so that an array
+ * of type {@code Number[][]} filled with {@code Double}s is accepted. Otherwise the constructors and methods
+ * throw {@link IllegalArgumentException}. The same types are accepted as scalar factors by {@linkplain #multiply(Number)}.
+ * The results are available as {@code QuadValue}s as well, see {@linkplain #getQuadValueData()},
+ * {@linkplain #getQuadValueSolution()} and alike.
  * <br>
  * @author M.Vokhmentev
  */
@@ -135,6 +144,17 @@ public abstract class Matrix {
    * of the corresponding matrix elements, perhaps rounded.
    */
   public abstract Quadruple[][]   getQuadrupleData();
+
+  /**
+   * Returns a two-dimentional array of {@link QuadValue} instances containing the values
+   * of the corresponding matrix elements, perhaps rounded.
+   * The values are the same as those returned by {@linkplain #getQuadrupleData()}.
+   * @return a two-dimentional array of {@link QuadValue} values containing the values
+   * of the corresponding matrix elements, perhaps rounded.
+   */
+  public QuadValue[][] getQuadValueData() {
+    return Util.convertToQuadValues(getQuadrupleData());
+  }
 
   /**
    * Returns a two-dimentional array of {@link BigDecimal} instances containing the values
@@ -496,6 +516,21 @@ public abstract class Matrix {
 
   /**
    * Returns the last of the previously found vector solutions, <b>x</b>, to a system of linear equations
+   * of form <b><i>A</i>x = b</b>, as an array of {@linkplain QuadValue}s.
+   * The values are the same as those returned by {@linkplain #getQuadrupleSolution()}.
+   * <br>
+   * If no system was solved with this instance of the {@code Matrix}, returns {@code null}.
+   *
+   * @return the last of the previously found vector solutions, <b>x</b>, to a system of
+   *  linear equations of form <b><i>A</i>x = b</b>, as an array of {@linkplain QuadValue}s,
+   *  or {@code null}, if no system was solved with the matrix.
+   */
+  public QuadValue[] getQuadValueSolution() {
+    return Util.convertToQuadValues(getQuadrupleSolution());
+  }
+
+  /**
+   * Returns the last of the previously found vector solutions, <b>x</b>, to a system of linear equations
    * of form <b><i>A</i>x = b</b>, as an array of {@linkplain BigDecimal}s.
    * <br>
    * If no system was solved with this instance of the {@code Matrix}, returns {@code null}.<br>
@@ -773,6 +808,21 @@ public abstract class Matrix {
    *  if no matrix equation was solved with the matrix.
    */
   public abstract Quadruple[][]   getQuadrupleMatrixSolution();
+
+  /**
+   * Returns the last of the previously found matrix solutions, <b><i>X</i></b>, to a matrix equation
+   * of form <b><i>AX = B</i></b>, as a two-dimentional array of {@linkplain QuadValue}s.
+   * The values are the same as those returned by {@linkplain #getQuadrupleMatrixSolution()}.
+   * <br>
+   * If no matrix equation was solved with this instance of the {@code Matrix}, returns {@code null}.
+   *
+   * @return the last of the previously found matrix solution <b><i>X</i></b>, to a system of linear equations
+   *  of form <b><i>AX = B</i></b>, as two-dimentional array of {@linkplain QuadValue}s, or {@code null},
+   *  if no matrix equation was solved with the matrix.
+   */
+  public QuadValue[][] getQuadValueMatrixSolution() {
+    return Util.convertToQuadValues(getQuadrupleMatrixSolution());
+  }
 
   /**
    * Returns the last of the previously found matrix solutions, <b><i>X</i></b>, to a matrix equation
@@ -1146,6 +1196,15 @@ public abstract class Matrix {
   public abstract Quadruple       determinantAsQuadruple();
 
   /**
+   * Computes the determinant of the matrix and returns its value as a {@linkplain QuadValue} value,
+   * the same as that returned by {@linkplain #determinantAsQuadruple()}.
+   * @return the value of the determinant of the given {@code Matrix}
+   */
+  public QuadValue determinantAsQuadValue() {
+    return new QuadValue(determinantAsQuadruple());
+  }
+
+  /**
    * Computes the determinant of the matrix and returns its value as a {@linkplain BigDecimal} value.
    * The precision of the result depends on the particular subtype of the instance.
    * @return the value of the determinant of the given {@code Matrix}
@@ -1177,6 +1236,15 @@ public abstract class Matrix {
    * @return the value of the norm of the given {@code Matrix}
    */
   public abstract Quadruple       normAsQuadruple();
+
+  /**
+   * Computes the row-based norm of the matrix, ║<b>A</b>║<sub>∞</sub>, and returns
+   * its value as a {@linkplain QuadValue} value, the same as that returned by {@linkplain #normAsQuadruple()}.
+   * @return the value of the norm of the given {@code Matrix}
+   */
+  public QuadValue normAsQuadValue() {
+    return new QuadValue(normAsQuadruple());
+  }
 
   /**
    * Computes the row-based norm of the matrix, ║<b>A</b>║<sub>∞</sub>, and returns its
@@ -1231,6 +1299,8 @@ public abstract class Matrix {
       for (int j = 0; j < data.length; j++) {
         if (data[i][j] == null)
           throwNullInMatrixData();
+        if (!isOfTheSameAllowedType(data[i][j], data[0][0]))
+          throwWrongTypesInMatrixData();
         if (isNaNOrInfinity(data[i][j]))
           throwNaNOrInfinityInMatrixData();
       }
@@ -1243,9 +1313,10 @@ public abstract class Matrix {
 
   protected final static void checkScalar(Number value, String callerName) {
     checkThatArgumentIsNotNull(value, "The value passed to " + callerName);
-    if (value instanceof Quadruple || value instanceof Double) {
-      checkThatArgumentIsANumber(value.doubleValue(), callerName);
-    }
+    if (!isAllowedType(value))
+      throw new IllegalArgumentException("The value passed to " + callerName + " must be " + ALLOWED_TYPES);
+    if (isNaNOrInfinity(value))
+      throwNaNOrInfinityScalar(callerName);
   }
 
   protected final void checkVector(double[] vector, String callerName) {
@@ -1268,6 +1339,8 @@ public abstract class Matrix {
     for (int i = 0; i < size; i++) {
       if (vector[i] == null)
         throwNullInVector(callerName);
+      if (!isOfTheSameAllowedType(vector[i], vector[0]))
+        throwWrongTypesInArgument("vector", callerName);
       if (isNaNOrInfinity(vector[i]))
         throwNaNOrInfinityInVectot(callerName);
     }
@@ -1306,6 +1379,8 @@ public abstract class Matrix {
       for (int j = 0; j < size; j++) {
         if (matrix[i][j] == null)
           throwNullInMatrix(callerName);
+        if (!isOfTheSameAllowedType(matrix[i][j], matrix[0][0]))
+          throwWrongTypesInArgument("matrix", callerName);
         if (isNaNOrInfinity(matrix[i][j]))
           throwNaNOrInfinityInMatrix(callerName);
       }
@@ -1316,13 +1391,50 @@ public abstract class Matrix {
    * Private members
    ###############################################################################*/
 
+  /** The types of the elements of the {@code Number} arguments, as they are named in the messages */
+  private static final String ALLOWED_TYPES = "Double, BigDecimal, Quadruple or QuadValue";
+
   /**
-   * Checks whether the given value is NaN or Infinity. A finite {@code Quadruple} may exceed the range of {@code double},
-   * so it's not converted; the types other than {@code Quadruple}, {@code Double} and {@code Float} have no such values
+   * Checks whether the given value is of one of the types allowed for the elements of {@code Number} arguments,
+   * {@code Double}, {@code BigDecimal}, {@code Quadruple} or {@code QuadValue}
+   * @param value a non-null value to check
+   * @return {@code true} if the type of the value is allowed
+   */
+  static boolean isAllowedType(Number value) {
+    final Class<?> type = value.getClass();
+    return type == Double.class || type == BigDecimal.class || type == Quadruple.class || type == QuadValue.class;
+  }
+
+  /**
+   * Checks that the given element of an array is of the same type as its first element, and that the type is allowed.
+   * The first element is checked when it's passed as {@code value}, the null ones before it.
+   */
+  private static boolean isOfTheSameAllowedType(Number value, Number first) {
+    return value == first ? isAllowedType(value) : value.getClass() == first.getClass();
+  }
+
+  private static void throwWrongTypesInMatrixData() {
+    throw new IllegalArgumentException(
+        "Can't create matrix: data must consist of values of the same type, " + ALLOWED_TYPES);
+  }
+
+  private static void throwWrongTypesInArgument(String what, String callerName) {
+    throw new IllegalArgumentException(
+        "The " + what + " passed to " + callerName + " must consist of values of the same type, " + ALLOWED_TYPES);
+  }
+
+  /**
+   * Checks whether the given value is NaN or Infinity. A finite {@code Quadruple} or {@code QuadValue} may exceed
+   * the range of {@code double}, so it's not converted; the types other than {@code Quadruple}, {@code QuadValue},
+   * {@code Double} and {@code Float} have no such values
    */
   private static boolean isNaNOrInfinity(Number value) {
     if (value instanceof Quadruple) {
       final Quadruple q = (Quadruple)value;
+      return q.isInfinite() || q.isNaN();
+    }
+    if (value instanceof QuadValue) {
+      final QuadValue q = (QuadValue)value;
       return q.isInfinite() || q.isNaN();
     }
     return (value instanceof Double || value instanceof Float) && !Double.isFinite(value.doubleValue());
@@ -1342,7 +1454,11 @@ public abstract class Matrix {
 
   private static void checkThatArgumentIsANumber(double value, String callerName) {
     if (!Double.isFinite(value))
-      throw new IllegalArgumentException("The value passed to " + callerName + " must not be NaN or Infinity");
+      throwNaNOrInfinityScalar(callerName);
+  }
+
+  private static void throwNaNOrInfinityScalar(String callerName) {
+    throw new IllegalArgumentException("The value passed to " + callerName + " must not be NaN or Infinity");
   }
 
   private static void throwMatrixDataIsNonSquare() {

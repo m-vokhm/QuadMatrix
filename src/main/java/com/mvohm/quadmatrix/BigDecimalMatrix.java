@@ -280,7 +280,8 @@ public class BigDecimalMatrix extends Matrix {
    * with methods depending on the actual element type of the source array --
    * it's {@link BigDecimal#valueOf(double)} for Doubles,
    * {@link Quadruple#bigDecimalValue()} for Quadruples,
-   * and just copying for {@link BigDecimal} values.
+   * {@link com.mvohm.quadruple.QuadValue#bigDecimalValue()} for QuadValues,
+   * and just copying for {@link BigDecimal} values. All the elements must be of the same type (see {@link Matrix}).
    * <br>
    * Uses static {@linkplain scaleByDefault} value to set the new matrix's {@code needToScale} flag
    * designating necessity to scale matrix rows before solving equation systems and inverting.
@@ -310,7 +311,8 @@ public class BigDecimalMatrix extends Matrix {
    * with methods depending on the actual element type of the source array --
    * it's {@link BigDecimal#valueOf(double)} for Doubles,
    * {@link Quadruple#bigDecimalValue()} for Quadruples,
-   * and just copying for {@link BigDecimal} values.
+   * {@link com.mvohm.quadruple.QuadValue#bigDecimalValue()} for QuadValues,
+   * and just copying for {@link BigDecimal} values. All the elements must be of the same type (see {@link Matrix}).
    * <br>
    * Uses the given {@code needToScale} value to set the new matrix's {@code needToScale} flag
    * designating necessity to scale matrix rows before solving equation systems and inverting.
@@ -342,7 +344,8 @@ public class BigDecimalMatrix extends Matrix {
    * with methods depending on the actual element type of the source array --
    * it's {@link BigDecimal#valueOf(double)} for Doubles,
    * {@link Quadruple#bigDecimalValue()} for Quadruples,
-   * and just copying for {@link BigDecimal} values.
+   * {@link com.mvohm.quadruple.QuadValue#bigDecimalValue()} for QuadValues,
+   * and just copying for {@link BigDecimal} values. All the elements must be of the same type (see {@link Matrix}).
    * <br>
    * Uses static {@linkplain scaleByDefault} value to set the new matrix's {@code needToScale} flag
    * designating necessity to scale matrix rows before solving equation systems and inverting.
@@ -371,7 +374,8 @@ public class BigDecimalMatrix extends Matrix {
    * with methods depending on the actual element type of the source array --
    * it's {@link BigDecimal#valueOf(double)} for Doubles,
    * {@link Quadruple#bigDecimalValue()} for Quadruples,
-   * and just copying for {@link BigDecimal} values.
+   * {@link com.mvohm.quadruple.QuadValue#bigDecimalValue()} for QuadValues,
+   * and just copying for {@link BigDecimal} values. All the elements must be of the same type (see {@link Matrix}).
    * <br>
    * <br>
    * Uses the given {@code needToScale} value to set the new matrix's {@code needToScale} flag
@@ -1078,15 +1082,7 @@ public class BigDecimalMatrix extends Matrix {
   @Override
   public Matrix multiply(Number scalar) throws IllegalArgumentException, NullPointerException {
     checkScalar(scalar, "multiply(Number)");
-    BigDecimal factor;
-    if (scalar instanceof Double)
-      factor = new BigDecimal((double)scalar);
-    else if (scalar instanceof Quadruple)
-      factor = ((Quadruple)scalar).bigDecimalValue();
-    else if (scalar instanceof BigDecimal)
-      factor = (BigDecimal)scalar;
-    else
-      throw new IllegalArgumentException("only Double, Quadruple and BigDecimal values are allowed for Number arguments");
+    final BigDecimal factor = Util.toBigDecimal(scalar);
     return newWithThisArray(solver.multiply(factor));
   }
 

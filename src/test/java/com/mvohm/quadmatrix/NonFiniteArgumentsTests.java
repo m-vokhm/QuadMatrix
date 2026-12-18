@@ -30,6 +30,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.mvohm.quadruple.QuadValue;
 import com.mvohm.quadruple.Quadruple;
 
 /**
@@ -95,12 +96,21 @@ class NonFiniteArgumentsTests {
           result.add(Arguments.of(matrix.getClass().getSimpleName(), name, typeOf(argument), value, matrix, operation, argument[1]));
   }
 
+  static Stream<Arguments> scalars() {
+    final List<Arguments> result = new ArrayList<>();
+    for (final Matrix matrix: MATRICES)
+      for (final double value: NON_FINITE_VALUES)
+        for (final Number scalar: List.of(value, new Quadruple(value), new QuadValue(value)))
+          result.add(Arguments.of(matrix.getClass().getSimpleName(), scalar.getClass().getSimpleName(), value, matrix, scalar));
+    return result.stream();
+  }
+
   /** Square matrices of different types whose last element is the given value */
   private static List<Number[][]> matricesWith(double value) {
     return List.of(
         new Double[][]    {{2.0, 1.0}, {1.0, value}},
-        new Float[][]     {{2f, 1f}, {1f, (float)value}},
-        new Quadruple[][] {{new Quadruple(2), new Quadruple(1)}, {new Quadruple(1), new Quadruple(value)}});
+        new Quadruple[][] {{new Quadruple(2), new Quadruple(1)}, {new Quadruple(1), new Quadruple(value)}},
+        new QuadValue[][] {{QuadValue.TWO, QuadValue.ONE}, {QuadValue.ONE, new QuadValue(value)}});
   }
 
   private static String typeOf(Number[][] argument) {
@@ -135,6 +145,15 @@ class NonFiniteArgumentsTests {
     assertThatThrownBy(() -> operation.perform(matrix, argument))
         .isExactlyInstanceOf(IllegalArgumentException.class)
         .hasMessage("The vector passed to " + operationName + "(Number[]) must not contain NaN or Infinity");
+  }
+
+  @ParameterizedTest(name = "{0}.multiply({1}) with {2}")
+  @MethodSource("scalars")
+  @DisplayName("multiply(Number) throws IllegalArgumentException if the argument is NaN or Infinity")
+  void testScalarMultiplicationThrowsException(String name, String type, double value, Matrix matrix, Number scalar) {
+    assertThatThrownBy(() -> matrix.multiply(scalar))
+        .isExactlyInstanceOf(IllegalArgumentException.class)
+        .hasMessage("The value passed to multiply(Number) must not be NaN or Infinity");
   }
 
 }

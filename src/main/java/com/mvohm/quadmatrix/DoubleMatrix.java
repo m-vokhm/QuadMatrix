@@ -145,6 +145,7 @@ public class DoubleMatrix extends Matrix {
    * the default value of the {@code needToScale} flag.
    * <br>Translates the values of the given {@code source} array into {@code double} values
    * using their {@linkplain Number#doubleValue()} methods.
+   * All the elements must be of the same type, one of those listed in the description of {@link Matrix}.
    * <br>Uses static {@linkplain scaleByDefault} value to set the new matrix's {@code needToScale} flag designating
    * necessity to scale matrix rows before solving equation systems and inverting.<br>
    *
@@ -165,6 +166,7 @@ public class DoubleMatrix extends Matrix {
    * the value of the {@code needToScale} flag that is passed in as the {@code needToScale} argument.
    * <br>Translates the values of the given {@code source} array into {@code double} values
    * using their {@linkplain Number#doubleValue()} methods.
+   * All the elements must be of the same type, one of those listed in the description of {@link Matrix}.
    * <br>Uses the given {@code needToScale} value to set the new matrix's {@code needToScale} flag designating
    * necessity to scale matrix rows while solving equation systems and inverting.
    * The value of this flag can be obtained via {@link #getScaling()} instance method.

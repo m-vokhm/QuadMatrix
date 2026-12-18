@@ -15,7 +15,8 @@ operations on them using [`Quadruple`](https://m-vokhm.github.io/Quadruple/src/m
 
 ***The set of the operations*** which can be performed by the concrete public classes is defined by their common parent,
 abstract class `Matrix`. They include:
-- creating new instances with data provided as constructor arguments of different types; 
+- creating new instances with data provided as constructor arguments of different types
+  (`double`, `Double`, `BigDecimal`, `Quadruple`, and `QuadValue`, its immutable counterpart); 
 - solving system of linear equations of form  ***Ax = b***; 
 - solving matrix equations of form  ***AX = B***; 
 - inversion,
@@ -23,6 +24,9 @@ abstract class `Matrix`. They include:
 - multiplication by a matrix, by a vector and by a scalar,
 - matrix addition and subtraction, 
 - computing determinant, norm and condition number.
+
+The arguments of the operations can be of the same types (all the elements of an argument must be of the same type),
+and the results can be obtained as arrays of any of them.
  
 For solving equations and inversion, there are additional methods with higher accuracy which use
 iterative refinement of the solution.
@@ -39,13 +43,13 @@ The main goal of the project was to provide an opportunity to solve matrix-depen
 
 #### Getting started
 
-The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.3.1. The jar files of both libraries
+The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.4.0. The jar files of both libraries
 are attached to their releases on GitHub ([QuadMatrix](https://github.com/m-vokhm/QuadMatrix/releases),
 [Quadruple](https://github.com/m-vokhm/Quadruple/releases)), they are not published in Maven Central.
 To use them in a Maven project, install the jars to the local repository:
 
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.3.1.jar
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.0.1.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.4.0.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.1.0.jar
 
 and add the dependency (Quadruple is added automatically):
 
@@ -53,7 +57,7 @@ and add the dependency (Quadruple is added automatically):
 <dependency>
   <groupId>com.mvohm.quadmatrix</groupId>
   <artifactId>QuadMatrix</artifactId>
-  <version>1.0.1</version>
+  <version>1.1.0</version>
 </dependency>
 ```
 
@@ -92,6 +96,9 @@ It prints the last element of the solution, which is exactly 12. `double` arithm
 
     QuadrupleMatrix: 1.199999999999999999999999933934318433371e+01
     DoubleMatrix:    11.823021981956495
+
+The same can be done with the immutable `QuadValue` values: `new QuadrupleMatrix(QuadValue[][])`, `solve(QuadValue[])`, and so on,
+and `getQuadValueSolution()` returns the solution as an array of `QuadValue`s.
 
 #### Performance and accuracy
 
@@ -142,6 +149,7 @@ therefore they are less than the precision of `double`. The factors for `Quadrup
 that use all the 128 bits of the mantissa.
 
 Measured with version 1.0.1 and Quadruple 1.3.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13.
+The computations in version 1.1.0 with Quadruple 1.4.0 are the same.
 The times depend on the hardware and on the version of Java.
 The tool used for the measurements is a separate project, [QuadMatrixMeasurements](https://github.com/m-vokhm/QuadMatrixMeasurements).
 

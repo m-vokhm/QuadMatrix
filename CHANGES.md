@@ -1,5 +1,26 @@
 # Changes
 
+## 1.1.0 (2026-12)
+
+Support for `QuadValue`, the immutable counterpart of `Quadruple` (Quadruple 1.4.0). The computations and their results are the same.
+
+- Quadruple is updated to 1.4.0.
+- The methods taking arrays of `Number` accept arrays of `QuadValue`, and `multiply(Number)` accepts a `QuadValue` scalar,
+  with the same results as for the same values of `Quadruple`.
+- New methods of `Matrix` return the results as `QuadValue`s: `getQuadValueData()`, `getQuadValueSolution()`,
+  `getQuadValueMatrixSolution()`, `determinantAsQuadValue()`, `normAsQuadValue()`.
+- **One rule for the arguments of types `Number[]` and `Number[][]`**, the same for all the three classes: all the elements
+  must be of the same type, `Double`, `BigDecimal`, `Quadruple` or `QuadValue`; otherwise `IllegalArgumentException` is thrown.
+  The type of the array itself no longer matters. Previously `QuadrupleMatrix` and `BigDecimalMatrix` checked the types
+  of the rows, so that they accepted rows of different types, but rejected a row of type `Number[]` even if all its
+  elements were `Double`s (`BigDecimalMatrix` with a `RuntimeException` and a misleading message), while `DoubleMatrix`
+  accepted any `Number`s, also of different types. The scalar argument of `multiply(Number)` may be of the same types.
+- `multiply(Number)` of `QuadrupleMatrix` and `BigDecimalMatrix` accepts finite `Quadruple` and `QuadValue` values beyond
+  the range of `double` (about 1.8e308), which it used to reject as Infinity.
+- `multiply(Number)` of `BigDecimalMatrix` converts a `Double` by `BigDecimal.valueOf()`, like the constructors and the other
+  methods, so that its result is the same as that of `multiply(double)`. Previously it used `new BigDecimal(double)`,
+  and e.g. 0.1 was taken as 0.1000000000000000055511151231257827.
+
 ## 1.0.1 (2026-12)
 
 The first release. The changes since the previous state of the repository (0.0.1-SNAPSHOT, with Quadruple 1.2.0):

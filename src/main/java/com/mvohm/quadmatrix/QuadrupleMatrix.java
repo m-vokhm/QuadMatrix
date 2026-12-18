@@ -827,15 +827,7 @@ public class QuadrupleMatrix extends Matrix {
   @Override
   public Matrix multiply(Number scalar) throws IllegalArgumentException, NullPointerException {
     checkScalar(scalar, "multiply(Number)");
-    Quadruple factor;
-    if (scalar instanceof Double)
-      factor = new Quadruple((double)scalar);
-    else if (scalar instanceof Quadruple)
-      factor = (Quadruple)scalar;
-    else if (scalar instanceof BigDecimal)
-      factor = new Quadruple((BigDecimal)scalar);
-    else
-      throw new IllegalArgumentException("only Double, Quadruple and BigDecimal values are allowed for Number arguments");
+    final Quadruple factor = Util.toQuadruple(scalar);
     return newWithThisArray(solver.multiply(factor));
   }
 

@@ -14,6 +14,10 @@
  *  which allows to gain an accuracy of about 36 decimal places (mat vary depending on the matrix size and the nature
  *  of performed operation) and performs calculations much faster than <code>BigDecimalMatrix</code>.
  * </ul>
+ * The arguments may be arrays of {@code double}, {@code Double}, {@link java.math.BigDecimal},
+ * {@link com.mvohm.quadruple.Quadruple} and {@link com.mvohm.quadruple.QuadValue}, the results are available
+ * as arrays of any of these types.
+ * <br>
  * The current version is limited to square matrices and does not provide any optimization for sparse matrices.
  */
 

@@ -2,6 +2,7 @@ package com.mvohm.quadmatrix;
 
 import java.math.BigDecimal;
 
+import com.mvohm.quadruple.QuadValue;
 import com.mvohm.quadruple.Quadruple;
 
 class Util {
@@ -33,19 +34,25 @@ class Util {
     if (source == null)
       return null;
     final Quadruple[] result = new Quadruple[source.length];
-    if (source.getClass() == Double[].class) {
-      for (int i = 0; i < source.length; i++)
-        result[i] = new Quadruple((Double)source[i]);
-    } else if (source.getClass() == Quadruple[].class) {
-      for (int i = 0; i < source.length; i++)
-        result[i] = new Quadruple((Quadruple)source[i]);
-    } else if (source.getClass() == BigDecimal[].class) {
-      for (int i = 0; i < source.length; i++)
-        result[i] = new Quadruple((BigDecimal)source[i]);
-    } else {
-      throw new IllegalArgumentException("Invalid argument type: BigDecimal[], Double[] and Quadruple[] are only allowed");
-    }
+    for (int i = 0; i < source.length; i++)
+      result[i] = toQuadruple(source[i]);
     return result;
+  }
+
+  /**
+   * Converts a value of one of the types allowed for the arguments (see {@link Matrix#isAllowedType(Number)})
+   * to a new {@code Quadruple}
+   */
+  public static Quadruple toQuadruple(Number value) {
+    if (value instanceof Double)
+      return new Quadruple(value.doubleValue());
+    if (value instanceof Quadruple)
+      return new Quadruple((Quadruple)value);
+    if (value instanceof QuadValue)
+      return new Quadruple((QuadValue)value);
+    if (value instanceof BigDecimal)
+      return new Quadruple((BigDecimal)value);
+    throw new IllegalArgumentException(INVALID_TYPE + value.getClass().getSimpleName());
   }
 
   public static Quadruple[][] convertToQuadruples(Number[][] source) {
@@ -55,6 +62,24 @@ class Util {
     for (int i = 0; i < source.length; i++) {
       result[i] = convertToQuadruples(source[i]);
     }
+    return result;
+  }
+
+  public static QuadValue[] convertToQuadValues(Quadruple[] source) {
+    if (source == null)
+      return null;
+    final QuadValue[] result = new QuadValue[source.length];
+    for (int i = 0; i < source.length; i++)
+      result[i] = new QuadValue(source[i]);
+    return result;
+  }
+
+  public static QuadValue[][] convertToQuadValues(Quadruple[][] source) {
+    if (source == null)
+      return null;
+    final QuadValue[][] result = new QuadValue[source.length][];
+    for (int i = 0; i < source.length; i++)
+      result[i] = convertToQuadValues(source[i]);
     return result;
   }
 
@@ -81,21 +106,28 @@ class Util {
     if (source == null)
       return null;
     final BigDecimal[] result = new BigDecimal[source.length];
-    if (source.getClass() == Double[].class) {
-      for (int i = 0; i < source.length; i++)
-        result[i] = BigDecimal.valueOf((Double)source[i]);
-    } else if (source.getClass() == Quadruple[].class) {
-      for (int i = 0; i < source.length; i++)
-        result[i] = ((Quadruple)source[i]).bigDecimalValue();
-    } else if (source.getClass() == BigDecimal[].class) {
-      for (int i = 0; i < source.length; i++)
-        result[i] = (BigDecimal)source[i];
-    } else {
-      throw new RuntimeException("AuxMethods.convertToQuadruples(Number[]) got a "
-          + source.getClass().getSimpleName() + " argument");
-    }
+    for (int i = 0; i < source.length; i++)
+      result[i] = toBigDecimal(source[i]);
     return result;
   }
+
+  /**
+   * Converts a value of one of the types allowed for the arguments (see {@link Matrix#isAllowedType(Number)})
+   * to {@code BigDecimal}; a {@code Double} is converted by {@link BigDecimal#valueOf(double)}
+   */
+  public static BigDecimal toBigDecimal(Number value) {
+    if (value instanceof Double)
+      return BigDecimal.valueOf(value.doubleValue());
+    if (value instanceof Quadruple)
+      return ((Quadruple)value).bigDecimalValue();
+    if (value instanceof QuadValue)
+      return ((QuadValue)value).bigDecimalValue();
+    if (value instanceof BigDecimal)
+      return (BigDecimal)value;
+    throw new IllegalArgumentException(INVALID_TYPE + value.getClass().getSimpleName());
+  }
+
+  private static final String INVALID_TYPE = "Only Double, BigDecimal, Quadruple and QuadValue values are allowed, got ";
 
   public static BigDecimal[][] convertToBigDecimals(Number[][] source) {
     if (source == null)
