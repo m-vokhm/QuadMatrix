@@ -7,11 +7,11 @@
 **QuadMatrix** is a simple library for matrix calculations on square matrices of real numbers consisting of three matrix classes providing different levels of precision at the cost of significantly different performance. It includes the following public classes:
 
 -   **Matrix**  -- a generic abstract class which defines the set of operations that all its subclasses must implement;
--   **DoubleMatrix**  -- a subclass of the Matrix that stores the matrix data and implements operations on them using standard Java primitive `double` type, in most cases provides usual for `double`s precision of about 14-15 decimal digits;
+-   **DoubleMatrix**  -- a subclass of the Matrix that stores the matrix data and implements operations on them using standard Java primitive `double` type, which in most cases provides the precision usual for `double`s, about 14-15 decimal digits;
 -   **BigDecimalMatrix**  -- a subclass of the Matrix that stores the matrix data and implements 
 operations on them using the standard `BigDecimal`  class, which allows to gain (theoretically) unlimited precision;
 -   **QuadrupleMatrix**  -- a subclass of the Matrix that stores the matrix data and implements 
-operations on them using [`Quadruple`](https://m-vokhm.github.io/Quadruple/src/main/javadoc/com/mvohm/quadruple/Quadruple.html "class in com.mvohm.quadruple") class (see  the [Github repository](https://github.com/m-vokhm/Quadruple)), which allows to gain an accuracy of about 36 decimal places *(may vary depending on the matrix size, it's data, and the nature of performed operation*) while performing calculations much faster than  `BigDecimalMatrix`.
+operations on them using [`Quadruple`](https://m-vokhm.github.io/Quadruple/src/main/javadoc/com/mvohm/quadruple/Quadruple.html "class in com.mvohm.quadruple") class (see  the [Github repository](https://github.com/m-vokhm/Quadruple)), which allows to gain an accuracy of about 36 decimal places (*may vary depending on the matrix size, its data, and the nature of the performed operation*) while performing calculations much faster than  `BigDecimalMatrix`.
 
 ***The set of the operations*** which can be performed by the concrete public classes is defined by their common parent,
 abstract class `Matrix`. They include:
@@ -35,43 +35,115 @@ For more details, see the [documentation](https://m-vokhm.github.io/QuadMatrix/d
 
 #### Motivation
 
-The main goal of the project was to provide an opportunity to solve matrix-dependent tasks with precision higher than can be provided by matrix libraries using `double` arithmetic and to do it not so slow as it is done by libraries using `BigDeciamal`. 
+The main goal of the project was to provide an opportunity to solve matrix-dependent tasks with precision higher than can be provided by matrix libraries using `double` arithmetic and to do it not so slow as it is done by libraries using `BigDecimal`.
 
-Average times of execution and values of computational errors (`sqrt(MSE)`) for the most common operations on different types of matrices of size 400 x 400 are shown in the diagrams below. The abbreviation `BDMatrix (40)` refers to `BigDecimalMatrix` with precision set to 40, `BDMatrix (80)` means `BigDecimalMatrix` with precision 80. The Y-axes are given in logarithmic scale, since the range of the values is too large to be depicted in linear scale.  The results obtained with the classic JAMA matrix library are added for reference. The times are measured with Bellsoft Liberica JDK 17 on a computer with Intel(R) Core(TM) i5-4460 3200 processor. 
-![errors](https://github.com/m-vokhm/QuadMatrix/blob/master/doc/readme-images/errors.png)
-![times](https://github.com/m-vokhm/QuadMatrix/blob/master/doc/readme-images/times.png)
+#### Getting started
 
-More precise values of the data shown above are given in the following table:
+The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.3.1. The jar files of both libraries
+are attached to their releases on GitHub ([QuadMatrix](https://github.com/m-vokhm/QuadMatrix/releases),
+[Quadruple](https://github.com/m-vokhm/Quadruple/releases)), they are not published in Maven Central.
+To use them in a Maven project, install the jars to the local repository:
 
-    ------------------------------------------------------------------------------------------------
-    Times, ms                  Jama.Matrix  DoubleMatrix   QuadrMatrix   BDMatrix_40   BDMatrix_80  
-    ------------------------------------------------------------------------------------------------
-    Simple vector solution            21.4           9.3       2,293.2      19,342.4      27,833.5 
-    Accurate vector solution                        19.7       2,772.1      22,161.8      32,501.9 
-    Simple SPD solution               10.6          10.5       1,578.6       9,063.8      13,771.7 
-    Accurate SPD solution                           19.5       1,758.9      11,354.9      17,057.5 
-    Simple matrix solution            66.7          55.5       9,217.0      75,628.2     108,988.2 
-    Accurate matrix solution                     5,135.4     293,045.4   1,322,195.2   1,649,843.5 
-    Simple inversion                  67.0          55.5       7,618.2      59,322.9      84,461.2 
-    Accurate inversion                           4,676.5     272,901.8   1,162,496.2   1,527,991.2 
-    Multiplication                    61.7         370.6      12,819.6      60,059.1      65,332.5 
-    ------------------------------------------------------------------------------------------------
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.3.1.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.0.1.jar
 
-    ------------------------------------------------------------------------------------------------
-    sqrt(MSE)                   Jama.Matrix  DoubleMatrix   QuadrMatrix   BDMatrix_40   BDMatrix_80                                                                   
-    ------------------------------------------------------------------------------------------------
-    Simple vector solution         1.1E-13       9.5E-14       1.2E-36       1.1E-36       2.0E-77
-    Accurate vector solution                     3.3E-15       1.2E-38       8.9E-40       5.4E-80
-    Simple SPD solution            1.2E-13       1.1E-13       1.6E-36       2.6E-37       2.8E-77
-    Accurate SPD solution                        1.8E-14       1.7E-37       1.5E-38       1.6E-78
-    Simple matrix solution         9.1E-14       4.1E-14       2.3E-36       1.8E-37       3.3E-77
-    Accurate matrix solution                     1.4E-15       1.3E-38       6.7E-40       1.1E-79
-    Simple inversion               4.4E-14       4.0E-14       4.0E-37       5.3E-38       6.2E-78
-    Accurate inversion                           2.8E-16       5.8E-38       8.0E-40       1.8E-79
-    Multiplication                 1.2E-18       1.6E-19       1.0E-82       7.9E-42       7.9E-82
-    ------------------------------------------------------------------------------------------------
-    
-More detailed information on performance and errors on different matrix sizes along with a tool to measure them can be found in a separate project, [QuadMatrixMeasurements](https://github.com/m-vokhm/QuadMatrixMeasurements)  
+and add the dependency (Quadruple is added automatically):
+
+```xml
+<dependency>
+  <groupId>com.mvohm.quadmatrix</groupId>
+  <artifactId>QuadMatrix</artifactId>
+  <version>1.0.1</version>
+</dependency>
+```
+
+The following example solves a system of linear equations with an ill-conditioned matrix:
+
+```java
+import com.mvohm.quadmatrix.*;
+import com.mvohm.quadruple.Quadruple;
+
+public class Example {
+  public static void main(String[] args) {
+    // The Hilbert matrix, a classic example of an ill-conditioned one
+    int size = 12;
+    Quadruple[][] a = new Quadruple[size][size];
+    for (int i = 0; i < size; i++)
+      for (int j = 0; j < size; j++)
+        a[i][j] = new Quadruple(1).divide(i + j + 1);
+
+    Quadruple[] x = new Quadruple[size];        // The exact solution: 1, 2, 3 ... 12
+    for (int i = 0; i < size; i++)
+      x[i] = new Quadruple(i + 1);
+
+    Matrix quadruple = new QuadrupleMatrix(a);
+    Number[] b = quadruple.multiply(x);         // The right-hand side of A * x = b
+
+    Number[] found = quadruple.solve(b);        // Quadruple values
+    Number[] foundWithDouble = new DoubleMatrix(a).solve(b); // Double values
+
+    System.out.println("QuadrupleMatrix: " + found[11]);
+    System.out.println("DoubleMatrix:    " + foundWithDouble[11]);
+  }
+}
+```
+
+It prints the last element of the solution, which is exactly 12. `double` arithmetic leaves only two correct digits of it:
+
+    QuadrupleMatrix: 1.199999999999999999999999933934318433371e+01
+    DoubleMatrix:    11.823021981956495
+
+#### Performance and accuracy
+
+Average times of execution and values of computational errors for the most common operations on matrices of size 400 x 400
+are shown in the diagrams and tables below. `BigDecimalMatrix (40)` and `BigDecimalMatrix (80)` stand for
+`BigDecimalMatrix` with the precision set to 40 and 80 decimal digits, "accurate" means the methods with iterative refinement
+of the solution, SPD means a symmetric positive-definite matrix, solved with Cholesky decomposition.
+The results obtained with the classic [JAMA](https://math.nist.gov/javanumerics/jama/) matrix library are added for reference.
+
+`QuadrupleMatrix` is 7 - 18 times faster than `BigDecimalMatrix` with 40 digits,
+which is the closest to it in accuracy (the errors of `QuadrupleMatrix` are 1.4 - 120 times greater), and 7 - 24 times faster than `BigDecimalMatrix` with 80 digits.
+The price of the accuracy in comparison with `DoubleMatrix` is calculations that take 48 - 353 times longer.
+
+![Time per operation](doc/readme-images/times.svg)
+
+![Average error](doc/readme-images/errors.svg)
+
+Time, ms:
+
+| Operation | JAMA | DoubleMatrix | QuadrupleMatrix | BigDecimalMatrix (40) | BigDecimalMatrix (80) |
+|---|---:|---:|---:|---:|---:|
+| Ax = b | 11.6 | 4.1 | 535 | 9,583 | 13,076 |
+| Ax = b, accurate |  | 9.5 | 695 | 11,061 | 14,690 |
+| Ax = b, SPD | 5.8 | 5.7 | 392 | 4,046 | 5,961 |
+| Ax = b, SPD, accurate |  | 10.9 | 524 | 5,108 | 7,439 |
+| AX = B | 41.1 | 30.5 | 2,296 | 37,806 | 51,551 |
+| AX = B, accurate |  | 474 | 81,547 | 543,896 | 905,572 |
+| Inversion | 41.3 | 29.4 | 1,971 | 28,309 | 38,502 |
+| Inversion, accurate |  | 448 | 65,645 | 536,101 | 720,220 |
+| Multiplication | 38.0 | 12.7 | 4,477 | 30,055 | 32,449 |
+
+Errors, `sqrt(MSE)`, relative to the range of the values of the expected result:
+
+| Operation | JAMA | DoubleMatrix | QuadrupleMatrix | BigDecimalMatrix (40) | BigDecimalMatrix (80) |
+|---|---:|---:|---:|---:|---:|
+| Ax = b | 1.4E-13 | 1.6E-13 | 1.4E-36 | 7.4E-38 | 8.1E-77 |
+| Ax = b, accurate |  | 2.0E-15 | 8.2E-39 | 1.9E-39 | 2.6E-79 |
+| Ax = b, SPD | 1.1E-13 | 1.1E-13 | 1.6E-36 | 2.5E-37 | 2.5E-77 |
+| Ax = b, SPD, accurate |  | 1.8E-14 | 1.7E-37 | 1.6E-38 | 1.6E-78 |
+| AX = B | 6.3E-14 | 3.9E-14 | 1.0E-36 | 7.2E-37 | 6.5E-78 |
+| AX = B, accurate |  | 6.3E-15 | 4.5E-39 | 5.0E-40 | 3.0E-80 |
+| Inversion | 6.5E-14 | 3.7E-14 | 3.4E-37 | 3.5E-38 | 8.2E-78 |
+| Inversion, accurate |  | 5.7E-16 | 5.2E-38 | 4.3E-40 | 1.3E-79 |
+| Multiplication | 1.3E-18 | 1.6E-19 | 1.2E-40 | 8.0E-42 | 7.9E-82 |
+
+The errors of multiplication by `DoubleMatrix` and JAMA are the differences from the exact product rounded to `double`,
+therefore they are less than the precision of `double`. The factors for `QuadrupleMatrix` multiplication are random values
+that use all the 128 bits of the mantissa.
+
+Measured with version 1.0.1 and Quadruple 1.3.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13.
+The times depend on the hardware and on the version of Java.
+The tool used for the measurements is a separate project, [QuadMatrixMeasurements](https://github.com/m-vokhm/QuadMatrixMeasurements).
 
 #### Testing
 For each non-abstract `Matrix` class, the tests are divided into four groups:
@@ -80,4 +152,8 @@ For each non-abstract `Matrix` class, the tests are divided into four groups:
 - tests for matrix solutions;
 - tests for other operations (inversions, transposition, multiplications and others)  
 
-The names of test classes are formed from the name of the tested class and the group of operations tested with this class, so that `DoubleMatrixEnvelopeTests.java` tests constructors and data getters of `DoubleMatrix`, and `QuadrupleMatrixMatrixSolutionsTests.java` tests matrix solutions performed by `QuadrupleMatrix.java`. The test classes are located in `/src/test/java/com/mvohm/quadmatrix/`. The complete execution of all tests may take up to a few tens of minutes, depending on the computer performance.
+The names of test classes are formed from the name of the tested class and the group of operations tested with this class, so that `DoubleMatrixEnvelopeTests.java` tests constructors and data getters of `DoubleMatrix`, and `QuadrupleMatrixMatrixSolutionsTests.java` tests matrix solutions performed by `QuadrupleMatrix.java`. The test classes are located in `/src/test/java/com/mvohm/quadmatrix/`. The complete execution of all tests takes about 4 minutes on a modern computer.
+
+#### Changes
+
+See [CHANGES.md](CHANGES.md).
