@@ -1,5 +1,11 @@
 # Changes
 
+## 1.1.1 (2026-12)
+
+- Quadruple is updated to 1.7.0. The computations and their results are the same. The jar of Quadruple 1.7.0 is
+  a multi-release one: on Java 21 and later, its multiplication and division are 6-8% faster, which makes
+  the operations of `QuadrupleMatrix` somewhat faster as well.
+
 ## 1.1.0 (2026-12)
 
 Support for `QuadValue`, the immutable counterpart of `Quadruple` (Quadruple 1.4.0). The computations and their results are the same.
