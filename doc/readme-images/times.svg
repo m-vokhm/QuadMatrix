@@ -1,77 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 546" width="860" height="546" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 1014" width="860" height="1014" role="img">
 <title>Time per operation, matrices 400 x 400</title><style>
-  svg { --bg:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e6e6e6; --s1:#257de0; --s2:#f47230; --s3:#00b894 }
+  svg { --bg:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e6e6e6;
+        --s0:#ee7fac; --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600 }
   @media (prefers-color-scheme: dark) {
-    svg { --bg:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#333333; --s1:#338ced; --s2:#e76624; --s3:#00a888 }
+    svg { --bg:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#333333;
+          --s0:#e24d8b; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05 }
   }
   text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; fill: var(--ink) }
-  .t { font-size: 18px; font-weight: 600 } .m { fill: var(--ink2) } .g { stroke: var(--grid); stroke-width: 1 }
-  circle { stroke-width: 2 }
-  .d0 { fill: var(--bg); stroke: var(--ink2) } .d1 { fill: var(--s1); stroke: var(--s1) } .d2 { fill: var(--s2); stroke: var(--s2) }
-  .d3 { fill: var(--s3); stroke: var(--s3) } .d4 { fill: var(--bg); stroke: var(--s3) }
+  .t { font-size: 18px; font-weight: 600 } .m { fill: var(--ink2) } .v { font-size: 12px } .g { stroke: var(--grid); stroke-width: 1 }
+  .s0 { fill: var(--s0) } .s1 { fill: var(--s1) } .s2 { fill: var(--s2) } .s3 { fill: var(--s3) } .s4 { fill: var(--s4) }
 </style>
-<rect width="860" height="546" rx="6" style="fill:var(--bg)"/>
+<rect width="860" height="1014" rx="6" style="fill:var(--bg)"/>
 <text class="t" x="20" y="32">Time per operation, matrices 400 x 400</text><text class="m" x="20" y="54">Logarithmic scale, less is better</text>
-<circle class="d0" cx="27" cy="81" r="5"/><text x="39" y="86">JAMA</text>
-<circle class="d1" cx="98" cy="81" r="5"/><text x="110" y="86">DoubleMatrix</text>
-<circle class="d2" cx="228" cy="81" r="5"/><text x="240" y="86">QuadrupleMatrix</text>
-<circle class="d3" cx="378" cy="81" r="5"/><text x="390" y="86">BigDecimalMatrix (40)</text>
-<circle class="d4" cx="566" cy="81" r="5"/><text x="578" y="86">BigDecimalMatrix (80)</text>
-<line class="g" x1="178.0" x2="178.0" y1="112" y2="508"/><text class="m" x="178.0" y="528" text-anchor="middle">1 ms</text>
-<line class="g" x1="286.7" x2="286.7" y1="112" y2="508"/><text class="m" x="286.7" y="528" text-anchor="middle">10 ms</text>
-<line class="g" x1="395.3" x2="395.3" y1="112" y2="508"/><text class="m" x="395.3" y="528" text-anchor="middle">100 ms</text>
-<line class="g" x1="504.0" x2="504.0" y1="112" y2="508"/><text class="m" x="504.0" y="528" text-anchor="middle">1 s</text>
-<line class="g" x1="612.7" x2="612.7" y1="112" y2="508"/><text class="m" x="612.7" y="528" text-anchor="middle">10 s</text>
-<line class="g" x1="721.3" x2="721.3" y1="112" y2="508"/><text class="m" x="721.3" y="528" text-anchor="middle">100 s</text>
-<line class="g" x1="830.0" x2="830.0" y1="112" y2="508"/><text class="m" x="830.0" y="528" text-anchor="middle">1000 s</text>
-<line class="g" x1="20" x2="830" y1="156.0" y2="156.0"/><text x="164" y="139.0" text-anchor="end">Ax = b</text>
-<circle class="d0" cx="293.7" cy="123.0" r="5"/>
-<circle class="d1" cx="244.1" cy="145.0" r="5"/>
-<circle class="d2" cx="474.5" cy="134.0" r="5"/>
-<circle class="d3" cx="610.7" cy="123.0" r="5"/>
-<circle class="d4" cx="625.3" cy="145.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="200.0" y2="200.0"/><text x="164" y="183.0" text-anchor="end">Ax = b, accurate</text>
-<circle class="d1" cx="284.4" cy="189.0" r="5"/>
-<circle class="d2" cx="486.8" cy="178.0" r="5"/>
-<circle class="d3" cx="617.4" cy="167.0" r="5"/>
-<circle class="d4" cx="630.8" cy="189.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="244.0" y2="244.0"/><text x="164" y="227.0" text-anchor="end">Ax = b, SPD</text>
-<circle class="d0" cx="261.1" cy="211.0" r="5"/>
-<circle class="d1" cx="260.1" cy="233.0" r="5"/>
-<circle class="d2" cx="459.8" cy="222.0" r="5"/>
-<circle class="d3" cx="570.0" cy="211.0" r="5"/>
-<circle class="d4" cx="588.3" cy="233.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="288.0" y2="288.0"/><text x="164" y="271.0" text-anchor="end">Ax = b, SPD, accurate</text>
-<circle class="d1" cx="290.7" cy="277.0" r="5"/>
-<circle class="d2" cx="473.5" cy="266.0" r="5"/>
-<circle class="d3" cx="581.0" cy="255.0" r="5"/>
-<circle class="d4" cx="598.7" cy="277.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="332.0" y2="332.0"/><text x="164" y="315.0" text-anchor="end">AX = B</text>
-<circle class="d0" cx="353.4" cy="299.0" r="5"/>
-<circle class="d1" cx="339.2" cy="321.0" r="5"/>
-<circle class="d2" cx="543.2" cy="310.0" r="5"/>
-<circle class="d3" cx="675.4" cy="299.0" r="5"/>
-<circle class="d4" cx="690.1" cy="321.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="376.0" y2="376.0"/><text x="164" y="359.0" text-anchor="end">AX = B, accurate</text>
-<circle class="d1" cx="468.8" cy="365.0" r="5"/>
-<circle class="d2" cx="711.7" cy="354.0" r="5"/>
-<circle class="d3" cx="801.3" cy="343.0" r="5"/>
-<circle class="d4" cx="825.3" cy="365.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="420.0" y2="420.0"/><text x="164" y="403.0" text-anchor="end">Inversion</text>
-<circle class="d0" cx="353.6" cy="387.0" r="5"/>
-<circle class="d1" cx="337.6" cy="409.0" r="5"/>
-<circle class="d2" cx="536.0" cy="398.0" r="5"/>
-<circle class="d3" cx="661.8" cy="387.0" r="5"/>
-<circle class="d4" cx="676.3" cy="409.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="464.0" y2="464.0"/><text x="164" y="447.0" text-anchor="end">Inversion, accurate</text>
-<circle class="d1" cx="466.1" cy="453.0" r="5"/>
-<circle class="d2" cx="701.5" cy="442.0" r="5"/>
-<circle class="d3" cx="800.6" cy="431.0" r="5"/>
-<circle class="d4" cx="814.5" cy="453.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="508.0" y2="508.0"/><text x="164" y="491.0" text-anchor="end">Multiplication</text>
-<circle class="d0" cx="349.7" cy="475.0" r="5"/>
-<circle class="d1" cx="297.9" cy="497.0" r="5"/>
-<circle class="d2" cx="574.7" cy="486.0" r="5"/>
-<circle class="d3" cx="664.6" cy="475.0" r="5"/>
-<circle class="d4" cx="668.2" cy="497.0" r="5"/>
+<rect class="s0" x="20" y="75" width="12" height="12" rx="2"/><text x="38" y="86">JAMA</text>
+<rect class="s1" x="92" y="75" width="12" height="12" rx="2"/><text x="110" y="86">DoubleMatrix</text>
+<rect class="s2" x="222" y="75" width="12" height="12" rx="2"/><text x="240" y="86">QuadrupleMatrix</text>
+<rect class="s3" x="372" y="75" width="12" height="12" rx="2"/><text x="390" y="86">BigDecimalMatrix (40)</text>
+<rect class="s4" x="560" y="75" width="12" height="12" rx="2"/><text x="578" y="86">BigDecimalMatrix (80)</text>
+<line class="g" x1="178.0" x2="178.0" y1="112" y2="976"/><text class="m" x="178.0" y="996" text-anchor="middle">1 ms</text>
+<line class="g" x1="276.7" x2="276.7" y1="112" y2="976"/><text class="m" x="276.7" y="996" text-anchor="middle">10 ms</text>
+<line class="g" x1="375.3" x2="375.3" y1="112" y2="976"/><text class="m" x="375.3" y="996" text-anchor="middle">100 ms</text>
+<line class="g" x1="474.0" x2="474.0" y1="112" y2="976"/><text class="m" x="474.0" y="996" text-anchor="middle">1 s</text>
+<line class="g" x1="572.7" x2="572.7" y1="112" y2="976"/><text class="m" x="572.7" y="996" text-anchor="middle">10 s</text>
+<line class="g" x1="671.3" x2="671.3" y1="112" y2="976"/><text class="m" x="671.3" y="996" text-anchor="middle">100 s</text>
+<line class="g" x1="770.0" x2="770.0" y1="112" y2="976"/><text class="m" x="770.0" y="996" text-anchor="middle">1000 s</text>
+<text x="166" y="165.0" text-anchor="end">Ax = b</text>
+<path class="s0" d="M178 121.0h101.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-101.0z"/><text class="v" x="288.0" y="132.0">11.6 ms</text>
+<path class="s1" d="M178 137.0h56.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-56.0z"/><text class="v" x="243.0" y="148.0">4.05 ms</text>
+<path class="s2" d="M178 153.0h265.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-265.2z"/><text class="v" x="452.2" y="164.0">535 ms</text>
+<path class="s3" d="M178 169.0h388.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-388.8z"/><text class="v" x="575.8" y="180.0">9.58 s</text>
+<path class="s4" d="M178 185.0h402.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-402.2z"/><text class="v" x="589.2" y="196.0">13.1 s</text>
+<text x="166" y="261.0" text-anchor="end">Ax = b, accurate</text>
+<text class="v m" x="184" y="228.0">n/a</text>
+<path class="s1" d="M178 233.0h92.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-92.7z"/><text class="v" x="279.7" y="244.0">9.54 ms</text>
+<path class="s2" d="M178 249.0h276.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-276.4z"/><text class="v" x="463.4" y="260.0">695 ms</text>
+<path class="s3" d="M178 265.0h395.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-395.0z"/><text class="v" x="582.0" y="276.0">11.1 s</text>
+<path class="s4" d="M178 281.0h407.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-407.1z"/><text class="v" x="594.1" y="292.0">14.7 s</text>
+<text x="166" y="357.0" text-anchor="end">Ax = b, SPD</text>
+<path class="s0" d="M178 313.0h71.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-71.5z"/><text class="v" x="258.5" y="324.0">5.82 ms</text>
+<path class="s1" d="M178 329.0h70.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-70.6z"/><text class="v" x="257.6" y="340.0">5.7 ms</text>
+<path class="s2" d="M178 345.0h251.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-251.9z"/><text class="v" x="438.9" y="356.0">392 ms</text>
+<path class="s3" d="M178 361.0h351.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-351.9z"/><text class="v" x="538.9" y="372.0">4.05 s</text>
+<path class="s4" d="M178 377.0h368.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-368.5z"/><text class="v" x="555.5" y="388.0">5.96 s</text>
+<text x="166" y="453.0" text-anchor="end">Ax = b, SPD, accurate</text>
+<text class="v m" x="184" y="420.0">n/a</text>
+<path class="s1" d="M178 425.0h98.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-98.4z"/><text class="v" x="285.4" y="436.0">10.9 ms</text>
+<path class="s2" d="M178 441.0h264.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-264.3z"/><text class="v" x="451.3" y="452.0">524 ms</text>
+<path class="s3" d="M178 457.0h361.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-361.9z"/><text class="v" x="548.9" y="468.0">5.11 s</text>
+<path class="s4" d="M178 473.0h378.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-378.0z"/><text class="v" x="565.0" y="484.0">7.44 s</text>
+<text x="166" y="549.0" text-anchor="end">AX = B</text>
+<path class="s0" d="M178 505.0h155.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-155.3z"/><text class="v" x="342.3" y="516.0">41.1 ms</text>
+<path class="s1" d="M178 521.0h142.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-142.4z"/><text class="v" x="329.4" y="532.0">30.5 ms</text>
+<path class="s2" d="M178 537.0h327.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-327.6z"/><text class="v" x="514.6" y="548.0">2.3 s</text>
+<path class="s3" d="M178 553.0h447.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-447.7z"/><text class="v" x="634.7" y="564.0">37.8 s</text>
+<path class="s4" d="M178 569.0h460.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-460.9z"/><text class="v" x="647.9" y="580.0">51.6 s</text>
+<text x="166" y="645.0" text-anchor="end">AX = B, accurate</text>
+<text class="v m" x="184" y="612.0">n/a</text>
+<path class="s1" d="M178 617.0h260.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-260.0z"/><text class="v" x="447.0" y="628.0">474 ms</text>
+<path class="s2" d="M178 633.0h480.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-480.6z"/><text class="v" x="667.6" y="644.0">81.5 s</text>
+<path class="s3" d="M178 649.0h561.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-561.9z"/><text class="v" x="748.9" y="660.0">544 s</text>
+<path class="s4" d="M178 665.0h583.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-583.7z"/><text class="v" x="770.7" y="676.0">906 s</text>
+<text x="166" y="741.0" text-anchor="end">Inversion</text>
+<path class="s0" d="M178 697.0h155.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-155.4z"/><text class="v" x="342.4" y="708.0">41.3 ms</text>
+<path class="s1" d="M178 713.0h140.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-140.9z"/><text class="v" x="327.9" y="724.0">29.4 ms</text>
+<path class="s2" d="M178 729.0h321.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-321.1z"/><text class="v" x="508.1" y="740.0">1.97 s</text>
+<path class="s3" d="M178 745.0h435.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-435.3z"/><text class="v" x="622.3" y="756.0">28.3 s</text>
+<path class="s4" d="M178 761.0h448.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-448.4z"/><text class="v" x="635.4" y="772.0">38.5 s</text>
+<text x="166" y="837.0" text-anchor="end">Inversion, accurate</text>
+<text class="v m" x="184" y="804.0">n/a</text>
+<path class="s1" d="M178 809.0h257.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-257.6z"/><text class="v" x="444.6" y="820.0">448 ms</text>
+<path class="s2" d="M178 825.0h471.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-471.3z"/><text class="v" x="658.3" y="836.0">65.6 s</text>
+<path class="s3" d="M178 841.0h561.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-561.3z"/><text class="v" x="748.3" y="852.0">536 s</text>
+<path class="s4" d="M178 857.0h573.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-573.9z"/><text class="v" x="760.9" y="868.0">720 s</text>
+<text x="166" y="933.0" text-anchor="end">Multiplication</text>
+<path class="s0" d="M178 889.0h151.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-151.9z"/><text class="v" x="338.9" y="900.0">38 ms</text>
+<path class="s1" d="M178 905.0h104.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-104.9z"/><text class="v" x="291.9" y="916.0">12.7 ms</text>
+<path class="s2" d="M178 921.0h356.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-356.2z"/><text class="v" x="543.2" y="932.0">4.48 s</text>
+<path class="s3" d="M178 937.0h437.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-437.8z"/><text class="v" x="624.8" y="948.0">30.1 s</text>
+<path class="s4" d="M178 953.0h441.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-441.1z"/><text class="v" x="628.1" y="964.0">32.4 s</text>
 </svg>

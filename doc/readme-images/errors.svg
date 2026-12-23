@@ -1,76 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 546" width="860" height="546" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 1014" width="860" height="1014" role="img">
 <title>Average error, sqrt(MSE), matrices 400 x 400</title><style>
-  svg { --bg:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e6e6e6; --s1:#257de0; --s2:#f47230; --s3:#00b894 }
+  svg { --bg:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e6e6e6;
+        --s0:#ee7fac; --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600 }
   @media (prefers-color-scheme: dark) {
-    svg { --bg:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#333333; --s1:#338ced; --s2:#e76624; --s3:#00a888 }
+    svg { --bg:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#333333;
+          --s0:#e24d8b; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05 }
   }
   text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; fill: var(--ink) }
-  .t { font-size: 18px; font-weight: 600 } .m { fill: var(--ink2) } .g { stroke: var(--grid); stroke-width: 1 }
-  circle { stroke-width: 2 }
-  .d0 { fill: var(--bg); stroke: var(--ink2) } .d1 { fill: var(--s1); stroke: var(--s1) } .d2 { fill: var(--s2); stroke: var(--s2) }
-  .d3 { fill: var(--s3); stroke: var(--s3) } .d4 { fill: var(--bg); stroke: var(--s3) }
+  .t { font-size: 18px; font-weight: 600 } .m { fill: var(--ink2) } .v { font-size: 12px } .g { stroke: var(--grid); stroke-width: 1 }
+  .s0 { fill: var(--s0) } .s1 { fill: var(--s1) } .s2 { fill: var(--s2) } .s3 { fill: var(--s3) } .s4 { fill: var(--s4) }
 </style>
-<rect width="860" height="546" rx="6" style="fill:var(--bg)"/>
+<rect width="860" height="1014" rx="6" style="fill:var(--bg)"/>
 <text class="t" x="20" y="32">Average error, sqrt(MSE), matrices 400 x 400</text><text class="m" x="20" y="54">Logarithmic scale, less is better</text>
-<circle class="d0" cx="27" cy="81" r="5"/><text x="39" y="86">JAMA</text>
-<circle class="d1" cx="98" cy="81" r="5"/><text x="110" y="86">DoubleMatrix</text>
-<circle class="d2" cx="228" cy="81" r="5"/><text x="240" y="86">QuadrupleMatrix</text>
-<circle class="d3" cx="378" cy="81" r="5"/><text x="390" y="86">BigDecimalMatrix (40)</text>
-<circle class="d4" cx="566" cy="81" r="5"/><text x="578" y="86">BigDecimalMatrix (80)</text>
-<line class="g" x1="178.0" x2="178.0" y1="112" y2="508"/><text class="m" x="178.0" y="528" text-anchor="middle">1E-85</text>
-<line class="g" x1="308.4" x2="308.4" y1="112" y2="508"/><text class="m" x="308.4" y="528" text-anchor="middle">1E-70</text>
-<line class="g" x1="438.8" x2="438.8" y1="112" y2="508"/><text class="m" x="438.8" y="528" text-anchor="middle">1E-55</text>
-<line class="g" x1="569.2" x2="569.2" y1="112" y2="508"/><text class="m" x="569.2" y="528" text-anchor="middle">1E-40</text>
-<line class="g" x1="699.6" x2="699.6" y1="112" y2="508"/><text class="m" x="699.6" y="528" text-anchor="middle">1E-25</text>
-<line class="g" x1="830.0" x2="830.0" y1="112" y2="508"/><text class="m" x="830.0" y="528" text-anchor="middle">1E-10</text>
-<line class="g" x1="20" x2="830" y1="156.0" y2="156.0"/><text x="164" y="139.0" text-anchor="end">Ax = b</text>
-<circle class="d0" cx="805.3" cy="123.0" r="5"/>
-<circle class="d1" cx="805.8" cy="145.0" r="5"/>
-<circle class="d2" cx="605.4" cy="134.0" r="5"/>
-<circle class="d3" cx="594.2" cy="123.0" r="5"/>
-<circle class="d4" cx="255.4" cy="145.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="200.0" y2="200.0"/><text x="164" y="183.0" text-anchor="end">Ax = b, accurate</text>
-<circle class="d1" cx="789.1" cy="189.0" r="5"/>
-<circle class="d2" cx="585.8" cy="178.0" r="5"/>
-<circle class="d3" cx="580.2" cy="167.0" r="5"/>
-<circle class="d4" cx="233.7" cy="189.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="244.0" y2="244.0"/><text x="164" y="227.0" text-anchor="end">Ax = b, SPD</text>
-<circle class="d0" cx="804.4" cy="211.0" r="5"/>
-<circle class="d1" cx="804.4" cy="233.0" r="5"/>
-<circle class="d2" cx="605.7" cy="222.0" r="5"/>
-<circle class="d3" cx="598.8" cy="211.0" r="5"/>
-<circle class="d4" cx="251.0" cy="233.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="288.0" y2="288.0"/><text x="164" y="271.0" text-anchor="end">Ax = b, SPD, accurate</text>
-<circle class="d1" cx="797.3" cy="277.0" r="5"/>
-<circle class="d2" cx="597.4" cy="266.0" r="5"/>
-<circle class="d3" cx="588.3" cy="255.0" r="5"/>
-<circle class="d4" cx="240.6" cy="277.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="332.0" y2="332.0"/><text x="164" y="315.0" text-anchor="end">AX = B</text>
-<circle class="d0" cx="802.2" cy="299.0" r="5"/>
-<circle class="d1" cx="800.3" cy="321.0" r="5"/>
-<circle class="d2" cx="604.0" cy="310.0" r="5"/>
-<circle class="d3" cx="602.7" cy="299.0" r="5"/>
-<circle class="d4" cx="245.9" cy="321.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="376.0" y2="376.0"/><text x="164" y="359.0" text-anchor="end">AX = B, accurate</text>
-<circle class="d1" cx="793.5" cy="365.0" r="5"/>
-<circle class="d2" cx="583.6" cy="354.0" r="5"/>
-<circle class="d3" cx="575.2" cy="343.0" r="5"/>
-<circle class="d4" cx="225.6" cy="365.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="420.0" y2="420.0"/><text x="164" y="403.0" text-anchor="end">Inversion</text>
-<circle class="d0" cx="802.3" cy="387.0" r="5"/>
-<circle class="d1" cx="800.2" cy="409.0" r="5"/>
-<circle class="d2" cx="599.9" cy="398.0" r="5"/>
-<circle class="d3" cx="591.3" cy="387.0" r="5"/>
-<circle class="d4" cx="246.8" cy="409.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="464.0" y2="464.0"/><text x="164" y="447.0" text-anchor="end">Inversion, accurate</text>
-<circle class="d1" cx="784.4" cy="453.0" r="5"/>
-<circle class="d2" cx="592.8" cy="442.0" r="5"/>
-<circle class="d3" cx="574.7" cy="431.0" r="5"/>
-<circle class="d4" cx="231.1" cy="453.0" r="5"/>
-<line class="g" x1="20" x2="830" y1="508.0" y2="508.0"/><text x="164" y="491.0" text-anchor="end">Multiplication</text>
-<circle class="d0" cx="761.4" cy="475.0" r="5"/>
-<circle class="d1" cx="753.5" cy="497.0" r="5"/>
-<circle class="d2" cx="569.9" cy="486.0" r="5"/>
-<circle class="d3" cx="559.7" cy="475.0" r="5"/>
-<circle class="d4" cx="211.9" cy="497.0" r="5"/>
+<rect class="s0" x="20" y="75" width="12" height="12" rx="2"/><text x="38" y="86">JAMA</text>
+<rect class="s1" x="92" y="75" width="12" height="12" rx="2"/><text x="110" y="86">DoubleMatrix</text>
+<rect class="s2" x="222" y="75" width="12" height="12" rx="2"/><text x="240" y="86">QuadrupleMatrix</text>
+<rect class="s3" x="372" y="75" width="12" height="12" rx="2"/><text x="390" y="86">BigDecimalMatrix (40)</text>
+<rect class="s4" x="560" y="75" width="12" height="12" rx="2"/><text x="578" y="86">BigDecimalMatrix (80)</text>
+<line class="g" x1="178.0" x2="178.0" y1="112" y2="976"/><text class="m" x="178.0" y="996" text-anchor="middle">1E-85</text>
+<line class="g" x1="296.4" x2="296.4" y1="112" y2="976"/><text class="m" x="296.4" y="996" text-anchor="middle">1E-70</text>
+<line class="g" x1="414.8" x2="414.8" y1="112" y2="976"/><text class="m" x="414.8" y="996" text-anchor="middle">1E-55</text>
+<line class="g" x1="533.2" x2="533.2" y1="112" y2="976"/><text class="m" x="533.2" y="996" text-anchor="middle">1E-40</text>
+<line class="g" x1="651.6" x2="651.6" y1="112" y2="976"/><text class="m" x="651.6" y="996" text-anchor="middle">1E-25</text>
+<line class="g" x1="770.0" x2="770.0" y1="112" y2="976"/><text class="m" x="770.0" y="996" text-anchor="middle">1E-10</text>
+<text x="166" y="165.0" text-anchor="end">Ax = b</text>
+<path class="s0" d="M178 121.0h565.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-565.6z"/><text class="v" x="752.6" y="132.0">1.4E-13</text>
+<path class="s1" d="M178 137.0h566.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-566.0z"/><text class="v" x="753.0" y="148.0">1.6E-13</text>
+<path class="s2" d="M178 153.0h384.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-384.0z"/><text class="v" x="571.0" y="164.0">1.4E-36</text>
+<path class="s3" d="M178 169.0h373.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-373.9z"/><text class="v" x="560.9" y="180.0">7.4E-38</text>
+<path class="s4" d="M178 185.0h66.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-66.3z"/><text class="v" x="253.3" y="196.0">8.1E-77</text>
+<text x="166" y="261.0" text-anchor="end">Ax = b, accurate</text>
+<text class="v m" x="184" y="228.0">n/a</text>
+<path class="s1" d="M178 233.0h550.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-550.8z"/><text class="v" x="737.8" y="244.0">2.0E-15</text>
+<path class="s2" d="M178 249.0h366.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-366.3z"/><text class="v" x="553.3" y="260.0">8.2E-39</text>
+<path class="s3" d="M178 265.0h361.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-361.2z"/><text class="v" x="548.2" y="276.0">1.9E-39</text>
+<path class="s4" d="M178 281.0h46.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-46.6z"/><text class="v" x="233.6" y="292.0">2.6E-79</text>
+<text x="166" y="357.0" text-anchor="end">Ax = b, SPD</text>
+<path class="s0" d="M178 313.0h564.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-564.8z"/><text class="v" x="751.8" y="324.0">1.1E-13</text>
+<path class="s1" d="M178 329.0h564.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-564.8z"/><text class="v" x="751.8" y="340.0">1.1E-13</text>
+<path class="s2" d="M178 345.0h384.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-384.4z"/><text class="v" x="571.4" y="356.0">1.6E-36</text>
+<path class="s3" d="M178 361.0h378.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-378.1z"/><text class="v" x="565.1" y="372.0">2.5E-37</text>
+<path class="s4" d="M178 377.0h62.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-62.3z"/><text class="v" x="249.3" y="388.0">2.5E-77</text>
+<text x="166" y="453.0" text-anchor="end">Ax = b, SPD, accurate</text>
+<text class="v m" x="184" y="420.0">n/a</text>
+<path class="s1" d="M178 425.0h558.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-558.3z"/><text class="v" x="745.3" y="436.0">1.8E-14</text>
+<path class="s2" d="M178 441.0h376.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-376.8z"/><text class="v" x="563.8" y="452.0">1.7E-37</text>
+<path class="s3" d="M178 457.0h368.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-368.5z"/><text class="v" x="555.5" y="468.0">1.6E-38</text>
+<path class="s4" d="M178 473.0h52.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-52.9z"/><text class="v" x="239.9" y="484.0">1.6E-78</text>
+<text x="166" y="549.0" text-anchor="end">AX = B</text>
+<path class="s0" d="M178 505.0h562.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-562.7z"/><text class="v" x="749.7" y="516.0">6.3E-14</text>
+<path class="s1" d="M178 521.0h561.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-561.1z"/><text class="v" x="748.1" y="532.0">3.9E-14</text>
+<path class="s2" d="M178 537.0h382.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-382.8z"/><text class="v" x="569.8" y="548.0">1.0E-36</text>
+<path class="s3" d="M178 553.0h381.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-381.7z"/><text class="v" x="568.7" y="564.0">7.2E-37</text>
+<path class="s4" d="M178 569.0h57.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-57.7z"/><text class="v" x="244.7" y="580.0">6.5E-78</text>
+<text x="166" y="645.0" text-anchor="end">AX = B, accurate</text>
+<text class="v m" x="184" y="612.0">n/a</text>
+<path class="s1" d="M178 617.0h554.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-554.8z"/><text class="v" x="741.8" y="628.0">6.3E-15</text>
+<path class="s2" d="M178 633.0h364.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-364.2z"/><text class="v" x="551.2" y="644.0">4.5E-39</text>
+<path class="s3" d="M178 649.0h356.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-356.7z"/><text class="v" x="543.7" y="660.0">5.0E-40</text>
+<path class="s4" d="M178 665.0h39.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-39.2z"/><text class="v" x="226.2" y="676.0">3.0E-80</text>
+<text x="166" y="741.0" text-anchor="end">Inversion</text>
+<path class="s0" d="M178 697.0h562.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-562.9z"/><text class="v" x="749.9" y="708.0">6.5E-14</text>
+<path class="s1" d="M178 713.0h560.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-560.9z"/><text class="v" x="747.9" y="724.0">3.7E-14</text>
+<path class="s2" d="M178 729.0h379.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-379.0z"/><text class="v" x="566.0" y="740.0">3.4E-37</text>
+<path class="s3" d="M178 745.0h371.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-371.3z"/><text class="v" x="558.3" y="756.0">3.5E-38</text>
+<path class="s4" d="M178 761.0h58.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-58.5z"/><text class="v" x="245.5" y="772.0">8.2E-78</text>
+<text x="166" y="837.0" text-anchor="end">Inversion, accurate</text>
+<text class="v m" x="184" y="804.0">n/a</text>
+<path class="s1" d="M178 809.0h546.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-546.6z"/><text class="v" x="733.6" y="820.0">5.7E-16</text>
+<path class="s2" d="M178 825.0h372.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-372.6z"/><text class="v" x="559.6" y="836.0">5.2E-38</text>
+<path class="s3" d="M178 841.0h356.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-356.2z"/><text class="v" x="543.2" y="852.0">4.3E-40</text>
+<path class="s4" d="M178 857.0h44.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-44.2z"/><text class="v" x="231.2" y="868.0">1.3E-79</text>
+<text x="166" y="933.0" text-anchor="end">Multiplication</text>
+<path class="s0" d="M178 889.0h525.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-525.7z"/><text class="v" x="712.7" y="900.0">1.3E-18</text>
+<path class="s1" d="M178 905.0h518.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-518.6z"/><text class="v" x="705.6" y="916.0">1.6E-19</text>
+<path class="s2" d="M178 921.0h351.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-351.8z"/><text class="v" x="538.8" y="932.0">1.2E-40</text>
+<path class="s3" d="M178 937.0h342.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-342.5z"/><text class="v" x="529.5" y="948.0">8.0E-42</text>
+<path class="s4" d="M178 953.0h26.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-26.8z"/><text class="v" x="213.8" y="964.0">7.9E-82</text>
 </svg>
