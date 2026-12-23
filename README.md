@@ -150,6 +150,8 @@ that use all the 128 bits of the mantissa.
 
 Measured with version 1.0.1 and Quadruple 1.3.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13.
 The computations in versions 1.1.0 (with Quadruple 1.4.0) and 1.1.1 (with Quadruple 1.7.0) are the same.
+Version 1.1.1 solves systems of equations on Java 21 5–10% faster than shown here, because of the faster arithmetic
+of Quadruple 1.7.0; the inversion and the multiplication take the same time.
 The times depend on the hardware and on the version of Java.
 The tool used for the measurements is a separate project, [QuadMatrixMeasurements](https://github.com/m-vokhm/QuadMatrixMeasurements).
 
