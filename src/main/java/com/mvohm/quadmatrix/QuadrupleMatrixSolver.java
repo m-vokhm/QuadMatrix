@@ -420,7 +420,10 @@ class QuadrupleMatrixSolver extends MatrixSolver {
     for (int i = 0; i < MAX_REFINEMENT_ITERATIONS; i++) {
       final Quadruple[] correction = solve(residual(solution));
       final double ratio = correctionRatio(correction, solution);
-      if (!(ratio < previousRatio))                 // Doesn't converge, or NaN
+      // A correction that is not less than the solution means that the solution has no correct digits, so that
+      // the refinement can't converge, or that the correction itself is noise, which happens beyond the limits
+      // of the applicability of the method; in both cases it's useless or harmful
+      if (!(ratio < previousRatio) || ratio >= 1)   // Doesn't converge, or NaN, or the correction is too large
         return;
       for (int j = 0; j < size; j++)
         solution[j].subtract(correction[j]);

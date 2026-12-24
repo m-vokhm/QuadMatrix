@@ -49,6 +49,14 @@ import com.mvohm.quadruple.Quadruple;
  * throw {@link IllegalArgumentException}. The same types are accepted as scalar factors by {@linkplain #multiply(Number)}.
  * The results are available as {@code QuadValue}s as well, see {@linkplain #getQuadValueData()},
  * {@linkplain #getQuadValueSolution()} and alike.
+ * <p>
+ * The iterative refinement used by the accurate methods converges if the condition number of the matrix is less
+ * than about the reciprocal of the relative precision of the type (about 10<sup>15</sup> for {@code DoubleMatrix},
+ * 10<sup>38</sup> for {@code QuadrupleMatrix}, 10<sup>p</sup> for {@code BigDecimalMatrix} with the precision of p digits);
+ * then the accurate solutions are usually the exact ones, correctly rounded.
+ * For worse conditioned matrices, no accuracy is guaranteed. The accurate methods don't apply corrections that are
+ * not less than the solution, but even so, in rare cases their results may be less accurate than those of the simple
+ * methods (when the simple solution happens to be more accurate than the condition number allows to expect).
  * <br>
  * @author M.Vokhmentev
  */

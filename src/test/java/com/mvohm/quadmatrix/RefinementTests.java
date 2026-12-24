@@ -209,7 +209,32 @@ class RefinementTests {
     assertThat(failures).as("Inaccurate solutions").isEmpty();
   }
 
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(Type.class)
+  @DisplayName("Beyond the limits of applicability, the accurate solution is not worse than the simple one")
+  void testAccurateSolutionIsNotWorseBeyondLimits(Type type) {
+    // The Cholesky factor of L * L^T is exact, and so the simple solution is accurate, despite the condition number;
+    // a correction found with the same decomposition is noise, without the check of its size the error was up to 1e59
+    final TestSystem system = type == Type.DOUBLE ? TestSystem.cholesky(60, 6, 1.0, 1, type)
+                                                  : TestSystem.cholesky(80, 8, 1.0, 1, type);
+    assertThat(system.condition).as("%s: the condition number", system).isGreaterThan(1 / type.epsilon.doubleValue() * 1e10);
+    final double simpleError = relativeError(column(type.matrix(system.matrix).solveSPD(system.vector)), system.solution);
+    assertThat(simpleError).as("%s: the error of the simple solution", system).isLessThan(type.epsilon.doubleValue() * 100);
+    final double accurateError = relativeError(column(type.matrix(system.matrix).solveSPDAccurately(system.vector)), system.solution);
+    assertThat(accurateError).as("%s: the error of the accurate solution", system).isLessThanOrEqualTo(simpleError);
+  }
+
   //==== Checks ==============================================================================
+
+  /** The greatest error relative to the greatest element of the exact solution */
+  private static double relativeError(BigDecimal[][] actual, BigDecimal[] exact) {
+    BigDecimal max = BigDecimal.ZERO, maxError = BigDecimal.ZERO;
+    for (int i = 0; i < exact.length; i++) {
+      max = max.max(exact[i].abs());
+      maxError = maxError.max(actual[i][0].subtract(exact[i]).abs());
+    }
+    return maxError.divide(max, MathContext.DECIMAL64).doubleValue();
+  }
 
   /**
    * Checks that, in each column, the errors don't exceed the precision of the type relative to the greatest
@@ -322,6 +347,25 @@ class RefinementTests {
           inverse[i][j] = inverse[i][j].divide(scales[j]);
       return new TestSystem(String.format("%s %dx%d, k = %d, density %.1f, seed %d%s", type, n, n, k, density, seed,
                             scaleSeed == 0 ? "" : ", scaled"), matrix, inverse, random, scales, type);
+    }
+
+    /** {@code A = L * L^T}, generated as {@link #lu(int, int, double, int, int, Type)} with {@code U = L^T} */
+    static TestSystem cholesky(int n, int k, double density, int seed, Type type) {
+      final Random random = new Random(seed * 1000 + n * 10 + k);
+      final long[][] l = new long[n][n], lt = new long[n][n];
+      for (int i = 0; i < n; i++) {
+        l[i][i] = 1;
+        for (int j = 0; j < i; j++) {
+          if (random.nextDouble() < density) l[i][j] = random.nextInt(2 * k + 1) - k;
+          if (random.nextDouble() < density) random.nextInt(2 * k + 1);     // The element of U in lu()
+        }
+      }
+      for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+          lt[i][j] = l[j][i];
+      return new TestSystem(String.format("%s L*L^T %dx%d, k = %d, density %.1f, seed %d", type, n, n, k, density, seed),
+                            toBigDecimals(multiply(l, lt)), toBigDecimals(multiply(inverseOfUpper(lt), inverseOfLower(l))),
+                            random, rowScales(n, 0, type), type);
     }
 
     /** {@code A = L * diag(2^e) * L^T}, {@code e} is 1 or 3 */

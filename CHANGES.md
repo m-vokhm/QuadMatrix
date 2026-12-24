@@ -1,5 +1,16 @@
 # Changes
 
+## 1.2.3 (2026-12)
+
+The API is the same as in 1.2.2.
+
+- The accurate solutions of systems with vectors (`solveAccurately()`, `solveSPDAccurately()`) don't apply corrections
+  that are not less than the solution. Such corrections occur only beyond the limits of the applicability
+  of the iterative refinement (the condition number is greater than the reciprocal of the precision of the type),
+  where they are noise: for some ill-conditioned matrices whose simple solutions were accurate,
+  the accurate solutions were entirely wrong. Within the limits, the results are the same as in 1.2.2.
+- The javadoc of `Matrix` describes the limits of the applicability of the accurate methods.
+
 ## 1.2.2 (2026-12)
 
 Bug fix. The API is the same as in 1.2.1.
