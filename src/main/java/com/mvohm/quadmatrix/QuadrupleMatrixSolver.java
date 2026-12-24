@@ -19,6 +19,7 @@
 package com.mvohm.quadmatrix;
 
 import com.mvohm.quadmatrix.Matrix.ErrorCodes;
+import com.mvohm.quadruple.QuadMath;
 import com.mvohm.quadruple.Quadruple;
 
 import static com.mvohm.quadmatrix.Util.*;
@@ -296,8 +297,9 @@ class QuadrupleMatrixSolver extends MatrixSolver {
   /*** Private methods ******************************************************************
   /**************************************************************************************/
 
-  private static final double MIN_CORRECTION_FACTOR = 1.0 / 8;
   private static final int MAX_REFINEMENT_ITERATIONS = 20;
+  /** The refinement stops when the correction becomes less than this part of the solution, the relative precision of {@code Quadruple} */
+  private static final double REFINEMENT_EPSILON = 0x1p-129;
 
   /**
    * @param vector
@@ -398,59 +400,89 @@ class QuadrupleMatrixSolver extends MatrixSolver {
   }
 
   /**
-   * Iteratively refines the last found solution while the iteration count doesn't exceed
-   * {@code iterationsToDo} and iterations continue to improve the accuracy.
-   * The refined solution can be obtained via {@linkplain #getSolution()},
-   * @return the number of iterations actually done
+   * Iteratively refines the last found solution.
+   * At each iteration, the residual {@code A * x - b} is computed with about twice the precision of {@code Quadruple}
+   * (see {@link DotProduct}), and the solution of the system with this residual is subtracted from the solution.
+   * The iterations stop when the correction becomes negligible (less than {@link #REFINEMENT_EPSILON} of the solution),
+   * or when it decreases less than twice in comparison with the previous one, i.e. further iterations would gain little.
+   * If the correction doesn't decrease at all (the matrix is too ill-conditioned for the refinement), it is not applied.
+   * The refined solution can be obtained via {@linkplain #getSolution()}.
    */
   private void refine() {
-    Quadruple[] bestSolution = solution;
-    Quadruple[] deltaX = null;               // It will be filled by the result of the solution at the next iteration
-    Quadruple bestError = Quadruple.positiveInfinity();
-    double correctionFactor = 1.0;
-    final int iterationsToDo = MAX_REFINEMENT_ITERATIONS;
-
-    for (int i = 0; i < iterationsToDo; i++) {
-      final Quadruple[] computedVector = multiply(solution);
-      final Quadruple[] deltaB = subtractVectors(computedVector, vector);  // B1 - B0
-      final Quadruple currentError = findError(deltaB);
-
-      if (currentError.compareTo(bestError) < 0) { // The best solution so far
-        bestError = currentError;
-        bestSolution = solution;
-        if (i >= iterationsToDo || currentError.isZero()) {
-          return;
-        }
-      } else {
-        correctionFactor /= 2;
-        if (correctionFactor < MIN_CORRECTION_FACTOR || i >=  iterationsToDo) {
-          solution = bestSolution;
-          return;
-        }
-      }
-
-      deltaX = solve(deltaB);
-      solution = correctSolutionBy(solution, deltaX, correctionFactor);
+    double previousRatio = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < MAX_REFINEMENT_ITERATIONS; i++) {
+      final Quadruple[] correction = solve(residual(solution));
+      final double ratio = correctionRatio(correction, solution);
+      if (!(ratio < previousRatio))                 // Doesn't converge, or NaN
+        return;
+      for (int j = 0; j < size; j++)
+        solution[j].subtract(correction[j]);
+      if (ratio <= REFINEMENT_EPSILON || ratio > previousRatio / 2)
+        return;
+      previousRatio = ratio;
     }
   }
 
+  /** Computes the residual {@code A * x - b}, where {@code A} is the matrix and {@code b} is the vector of the last solved system */
+  private Quadruple[] residual(Quadruple[] x) {
+    final Quadruple[] result = new Quadruple[size];
+    final DotProduct dotProduct = new DotProduct();
+    for (int i = 0; i < size; i++) {
+      dotProduct.startWith(vector[i]);
+      for (int k = 0; k < size; k++)
+        dotProduct.add(matrix[i][k], x[k]);
+      result[i] = dotProduct.value();
+    }
+    return result;
+  }
 
   /**
-   * Subtracts elements of the subtrahend from corresponding elements of the minuend
-   * @return minuend with the new values of the elements
+   * Computes {@code -c + sum(a[k] * b[k])} with about twice the precision of {@code Quadruple}:
+   * the rounding error of each product is found exactly with {@code QuadMath.fma()},
+   * and the errors of the additions are found exactly with the TwoSum algorithm (the algorithm Dot2 of Ogita, Rump and Oishi).
+   * The instances are reused, so that no memory is allocated for the intermediate results, except the results of {@code fma()}.
    */
-  private static Quadruple[] subtractVectors(Quadruple[] minuend, Quadruple[] subtrahrend) {
-    for (int i = 0; i < minuend.length; i++)
-      minuend[i].subtract(subtrahrend[i]);
-    return minuend;
+  private static final class DotProduct {
+    private final Quadruple sum = new Quadruple(), error = new Quadruple(), product = new Quadruple(),
+                            t = new Quadruple(), z = new Quadruple(), w = new Quadruple();
+
+    /** Starts a new sum, with the initial value {@code -c} */
+    void startWith(Quadruple c) {
+      sum.assign(c).negate();
+      error.assign(0L);
+    }
+
+    void add(Quadruple a, Quadruple b) {
+      product.assign(a).multiply(b);
+      error.add(QuadMath.fma(a, b, w.assign(product).negate()));    // The exact error of the product
+      t.assign(sum).add(product);
+      z.assign(t).subtract(sum);
+      error.add(sum.subtract(w.assign(t).subtract(z)))              // The exact error of the sum: (sum - (t - z)) + (product - z)
+           .add(product.subtract(z));
+      sum.assign(t);
+    }
+
+    Quadruple value() {
+      return new Quadruple(sum).add(error);
+    }
   }
 
-  private static Quadruple findError(Quadruple[] deviations) {
-    final Quadruple mse = new Quadruple();
-    for (final Quadruple d: deviations) {
-      mse.add(Quadruple.multiply(d, d));
+  /** The ratio of the greatest absolute value of the correction to the greatest absolute value of the solution */
+  private static double correctionRatio(Quadruple[] correction, Quadruple[] solution) {
+    Quadruple maxCorrection = new Quadruple(), maxSolution = new Quadruple();
+    for (int i = 0; i < solution.length; i++) {
+      if (correction[i].isNaN())
+        return Double.NaN;
+      if (correction[i].compareMagnitudeTo(maxCorrection) > 0)
+        maxCorrection = correction[i];
+      if (solution[i].compareMagnitudeTo(maxSolution) > 0)
+        maxSolution = solution[i];
     }
-    return mse;
+    return ratio(maxCorrection, maxSolution);
+  }
+
+  private static double ratio(Quadruple correction, Quadruple solution) {
+    return correction.isZero() ? 0 : Quadruple.divide(correction, solution).abs().doubleValue();
   }
 
   private Quadruple[] solve(Quadruple[] deltaB) {
@@ -458,19 +490,6 @@ class QuadrupleMatrixSolver extends MatrixSolver {
       return solveLUInternally(deltaB);
     else
       return solveCholeskyInternally(deltaB);
-  }
-
-  /**
-   * Subtracts elements of the {@code errors} each multiplied by {@code correctionFactor}
-   * from corresponding elements of the the previous solution
-   * @return the previous solution with the corrected values
-   */
-  private static Quadruple[] correctSolutionBy(Quadruple[] prevSolution, Quadruple[] errors, double correctionFactor) {
-    final Quadruple[] result = new Quadruple[errors.length];
-    for (int i = 0; i < errors.length; i++) {
-      result[i] = Quadruple.subtract(prevSolution[i], Quadruple.multiply(errors[i], correctionFactor));
-    }
-    return result;
   }
 
   private static Quadruple[] multiplyElements(Quadruple[] a, Quadruple[] b) {
@@ -499,67 +518,66 @@ class QuadrupleMatrixSolver extends MatrixSolver {
     decomposeLU(); // modifies luDecomposition and creates pivot.
   }
 
+  /**
+   * Solves the system {@code A * X = B} and refines the solution iteratively, the same way as {@link #refine()} does it
+   * for a vector. The corrections are compared column by column, and the greatest ratio of the correction
+   * to the solution decides when to stop.
+   */
   Quadruple[][] solveAccurately(Quadruple[][] matrixB) {
-    Quadruple[][] matrixX = solve(deepCopyOf(matrixB));
-
-    Quadruple[][] deltaX = null;
-    Quadruple[][] bestSolution = matrixX;
-    Quadruple bestError = Quadruple.positiveInfinity();
-    double correctionFactor = 1.0;
-    final double min_correction_factor =  // 1.0/16;
-                                    1.0/8;
-
-    final int iterationsToDo = 20;
-    for (int i = 0; i < iterationsToDo; i++) {
-      final Quadruple[][] matrixB_1 = multiply(matrixX);
-      final Quadruple currentError = subtractBfromA(matrixB_1, matrixB);
-
-      if (currentError.compareTo(bestError) < 0) {
-        bestError = currentError;
-        bestSolution = matrixX;
-        if (i >= iterationsToDo || currentError.isZero()) {
-          return bestSolution;
-        }
-      } else {
-        correctionFactor /= 2;
-        if (correctionFactor < min_correction_factor || i >=  iterationsToDo) {
-          return bestSolution;
-        }
-      }
-
-      deltaX = solve(matrixB_1);
-      matrixX = subtractMatrices(matrixX, deltaX, correctionFactor);
+    final Quadruple[][] matrixX = solve(deepCopyOf(matrixB));
+    double previousRatio = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < MAX_REFINEMENT_ITERATIONS; i++) {
+      final Quadruple[][] correction = solve(residual(matrixX, matrixB));
+      final double ratio = correctionRatio(correction, matrixX);
+      if (!(ratio < previousRatio))                 // Doesn't converge, or NaN
+        break;
+      for (int j = 0; j < size; j++)
+        for (int k = 0; k < size; k++)
+          matrixX[j][k].subtract(correction[j][k]);
+      if (ratio <= REFINEMENT_EPSILON || ratio > previousRatio / 2)
+        break;
+      previousRatio = ratio;
     }
-
     return matrixX;
   }
 
-  /**
-   * Subtracts subtrahend from minuend and computes the MSE of the difference D as sqrt(sum(D[i][j]^2)/N)
-   * @param minuend
-   * @param subtrahend
-   * @return
-   */
-  private static Quadruple subtractBfromA(Quadruple[][] minuend, Quadruple[][] subtrahend) {
-    final int size = minuend.length;
-    final Quadruple mse = new Quadruple();
+  /** Computes the residual {@code A * X - B} with about twice the precision of {@code Quadruple}, see {@link DotProduct} */
+  private Quadruple[][] residual(Quadruple[][] matrixX, Quadruple[][] matrixB) {
+    // The columns of X become rows, so that the inner loop goes along two arrays, with fewer cache misses
+    final Quadruple[][] transposed = transpose(matrixX);
+    final Quadruple[][] result = new Quadruple[size][size];
+    final DotProduct dotProduct = new DotProduct();
     for (int i = 0; i < size; i++) {
       for (int j = 0; j < size; j++) {
-        final Quadruple d = minuend[i][j].subtract(subtrahend[i][j]);
-        mse.add(Quadruple.multiply(d, d));
+        dotProduct.startWith(matrixB[i][j]);
+        for (int k = 0; k < size; k++)
+          dotProduct.add(matrix[i][k], transposed[j][k]);
+        result[i][j] = dotProduct.value();
       }
     }
-    return mse.divide(size * size).sqrt();
+    return result;
   }
 
-  private static Quadruple[][] subtractMatrices(Quadruple[][] minuend, Quadruple[][] subtrahend, double correctionFactor) {
-    final int size = minuend.length;
-    for (int i = 0; i < size; i++) {
+  /** The greatest over the columns ratio of the greatest absolute value of the correction to that of the solution */
+  private static double correctionRatio(Quadruple[][] correction, Quadruple[][] solution) {
+    final int size = solution.length;
+    final Quadruple[] maxCorrections = new Quadruple[size], maxSolutions = new Quadruple[size];
+    final Quadruple zero = new Quadruple();
+    java.util.Arrays.fill(maxCorrections, zero);
+    java.util.Arrays.fill(maxSolutions, zero);
+    for (int i = 0; i < size; i++)
       for (int j = 0; j < size; j++) {
-        minuend[i][j].subtract(Quadruple.multiply(subtrahend[i][j], correctionFactor));
+        if (correction[i][j].isNaN())
+          return Double.NaN;
+        if (correction[i][j].compareMagnitudeTo(maxCorrections[j]) > 0)
+          maxCorrections[j] = correction[i][j];
+        if (solution[i][j].compareMagnitudeTo(maxSolutions[j]) > 0)
+          maxSolutions[j] = solution[i][j];
       }
-    }
-    return minuend;
+    double result = 0;
+    for (int j = 0; j < size; j++)
+      result = Math.max(result, ratio(maxCorrections[j], maxSolutions[j]));
+    return result;
   }
 
   /* *****************************************************************************

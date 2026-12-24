@@ -56,6 +56,10 @@ class BigDecimalMatrixSolver extends MatrixSolver {
 
   private final MathContext mc;
   private final MathContext mc2;
+  /** For the residuals in the iterative refinement: twice the precision of the computations */
+  private final MathContext mcResidual;
+  /** The refinement stops when the correction becomes less than this part of the solution, the relative precision of the computations */
+  private final BigDecimal refinementEpsilon;
 
   BigDecimalMatrixSolver(BigDecimal[][] matrix, boolean needToScale, MathContext mc) {
     this.size = matrix.length;
@@ -63,6 +67,8 @@ class BigDecimalMatrixSolver extends MatrixSolver {
     this.needToScale = needToScale;
     this.mc = mc;
     this.mc2 = new MathContext(mc.getPrecision() + 10, RoundingMode.HALF_EVEN); // For cases where the error can accumulate
+    this.mcResidual = new MathContext(mc.getPrecision() * 2 + 10, RoundingMode.HALF_EVEN);
+    this.refinementEpsilon = BigDecimal.ONE.scaleByPowerOfTen(-mc.getPrecision());
   }
 
   /* *******************************************************************************
@@ -296,8 +302,8 @@ class BigDecimalMatrixSolver extends MatrixSolver {
   /*** Private methods ******************************************************************
   /**************************************************************************************/
 
-  private static final double MIN_CORRECTION_FACTOR = 1.0 / 8;
   private static final int MAX_REFINEMENT_ITERATIONS = 20;
+  private static final BigDecimal TWO = BigDecimal.valueOf(2);
 
   /**
    * @param vector
@@ -398,59 +404,74 @@ class BigDecimalMatrixSolver extends MatrixSolver {
   }
 
   /**
-   * Iteratively refines the last found solution while the iteration count doesn't exceed
-   * {@code iterationsToDo} and iterations continue to improve the accuracy.
-   * The refined solution can be obtained via {@linkplain #getSolution()},
-   * @return the number of iterations actually done
+   * Iteratively refines the last found solution.
+   * At each iteration, the residual {@code A * x - b} is computed with twice the precision of the computations
+   * (see {@link #residual(BigDecimal[])}), and the solution of the system with this residual is subtracted from the solution.
+   * The iterations stop when the correction becomes negligible (less than {@link #refinementEpsilon} of the solution),
+   * or when it decreases less than twice in comparison with the previous one, i.e. further iterations would gain little.
+   * If the correction doesn't decrease at all (the matrix is too ill-conditioned for the refinement), it is not applied.
+   * The solution is corrected with {@link #mc2}, and the result is rounded to {@link #mc}.
+   * The refined solution can be obtained via {@linkplain #getSolution()}.
    */
   private void refine() {
-    BigDecimal[] bestSolution = solution;
-    BigDecimal[] deltaX = null;               // It will be filled by the result of the solution at the next iteration
-    BigDecimal bestError = BigDecimal.valueOf(Double.MAX_VALUE);
-    double correctionFactor = 1.0;
-    final int iterationsToDo = MAX_REFINEMENT_ITERATIONS;
-
-    for (int i = 0; i < iterationsToDo; i++) {
-      final BigDecimal[] computedVector = multiply(solution);
-      final BigDecimal[] deltaB = subtractVectors(computedVector, vector);  // B1 - B0
-      final BigDecimal currentError = findError(deltaB);
-
-      if (currentError.compareTo(bestError) < 0) { // The best solution so far
-        bestError = currentError;
-        bestSolution = solution;
-        if (i >= iterationsToDo || (currentError.compareTo(BigDecimal.ZERO) == 0)) {
-          return;
-        }
-      } else {
-        correctionFactor /= 2;
-        if (correctionFactor < MIN_CORRECTION_FACTOR || i >=  iterationsToDo) {
-          solution = bestSolution;
-          return;
-        }
-      }
-
-      deltaX = solve(deltaB);
-      solution = correctSolutionBy(solution, deltaX, correctionFactor);
+    BigDecimal previousRatio = null;                // Infinity
+    for (int i = 0; i < MAX_REFINEMENT_ITERATIONS; i++) {
+      final BigDecimal[] correction = solve(residual(solution));
+      final BigDecimal ratio = correctionRatio(correction, solution);
+      if (!isLess(ratio, previousRatio))            // Doesn't converge
+        break;
+      for (int j = 0; j < size; j++)
+        solution[j] = solution[j].subtract(correction[j], mc2);
+      if (isNegligibleOrSlow(ratio, previousRatio))
+        break;
+      previousRatio = ratio;
     }
+    for (int j = 0; j < size; j++)
+      solution[j] = solution[j].round(mc);          // The solution is accumulated with extra digits, the result has the precision set
   }
-
 
   /**
-   * Subtracts elements of the subtrahend from corresponding elements of the minuend
-   * @return minuend with the new values of the elements
+   * Computes the residual {@code A * x - b}, where {@code A} is the matrix and {@code b} is the vector of the last solved system,
+   * with twice the precision of the computations: the products are exact, and the sums are rounded to {@link #mcResidual}.
    */
-  private BigDecimal[] subtractVectors(BigDecimal[] minuend, BigDecimal[] subtrahrend) {
-    for (int i = 0; i < minuend.length; i++)
-      minuend[i] = minuend[i].subtract(subtrahrend[i], mc2);
-    return minuend;
+  private BigDecimal[] residual(BigDecimal[] x) {
+    final BigDecimal[] result = new BigDecimal[size];
+    for (int i = 0; i < size; i++) {
+      BigDecimal sum = vector[i].negate();
+      for (int k = 0; k < size; k++)
+        sum = sum.add(matrix[i][k].multiply(x[k]), mcResidual);
+      result[i] = sum.round(mc2);
+    }
+    return result;
   }
 
-  private BigDecimal findError(BigDecimal[] deviations) {
-    BigDecimal mse = BigDecimal.ZERO;
-    for (final BigDecimal d: deviations) {
-      mse = mse.add(d.multiply(d, mc), mc);
+  /** The ratio of the greatest absolute value of the correction to the greatest absolute value of the solution, {@code null} for infinity */
+  private static BigDecimal correctionRatio(BigDecimal[] correction, BigDecimal[] solution) {
+    BigDecimal maxCorrection = BigDecimal.ZERO, maxSolution = BigDecimal.ZERO;
+    for (int i = 0; i < solution.length; i++) {
+      maxCorrection = maxCorrection.max(correction[i].abs());
+      maxSolution = maxSolution.max(solution[i].abs());
     }
-    return mse;
+    return ratio(maxCorrection, maxSolution);
+  }
+
+  private static BigDecimal ratio(BigDecimal correction, BigDecimal solution) {
+    if (correction.signum() == 0)
+      return BigDecimal.ZERO;
+    if (solution.signum() == 0)
+      return null;
+    return correction.divide(solution, MathContext.DECIMAL32);
+  }
+
+  /** Whether the ratio is less than the previous one, {@code null} stands for infinity */
+  private static boolean isLess(BigDecimal ratio, BigDecimal previousRatio) {
+    return ratio != null && (previousRatio == null || ratio.compareTo(previousRatio) < 0);
+  }
+
+  /** Whether the correction is negligible, or it has decreased less than twice, so that it's no use to continue */
+  private boolean isNegligibleOrSlow(BigDecimal ratio, BigDecimal previousRatio) {
+    return ratio.compareTo(refinementEpsilon) <= 0
+        || previousRatio != null && ratio.multiply(TWO).compareTo(previousRatio) > 0;
   }
 
   private BigDecimal[] solve(BigDecimal[] deltaB) {
@@ -458,19 +479,6 @@ class BigDecimalMatrixSolver extends MatrixSolver {
       return solveLUInternally(deltaB);
     else
       return solveCholeskyInternally(deltaB);
-  }
-
-  /**
-   * Subtracts elements of the {@code errors} each multiplied by {@code correctionFactor}
-   * from corresponding elements of the the previous solution
-   * @return the previous solution with the corrected values
-   */
-  private BigDecimal[] correctSolutionBy(BigDecimal[] prevSolution, BigDecimal[] errors, double correctionFactor) {
-    final BigDecimal[] result = new BigDecimal[errors.length];
-    for (int i = 0; i < errors.length; i++) {
-      result[i] = prevSolution[i].subtract(errors[i].multiply(BigDecimal.valueOf(correctionFactor), mc2), mc2);
-    }
-    return result;
   }
 
   private BigDecimal[] multiplyElements(BigDecimal[] a, BigDecimal[] b) {
@@ -499,67 +507,67 @@ class BigDecimalMatrixSolver extends MatrixSolver {
     decomposeLU(); // modifies luDecomposition and creates pivot.
   }
 
+  /**
+   * Solves the system {@code A * X = B} and refines the solution iteratively, the same way as {@link #refine()} does it
+   * for a vector. The corrections are compared column by column, and the greatest ratio of the correction
+   * to the solution decides when to stop.
+   */
   BigDecimal[][] solveAccurately(BigDecimal[][] matrixB) {
-    BigDecimal[][] matrixX = solve(deepCopyOf(matrixB));
-
-    BigDecimal[][] deltaX = null;
-    BigDecimal[][] bestSolution = matrixX;
-    BigDecimal bestError = BigDecimal.valueOf(Double.MAX_VALUE);
-    double correctionFactor = 1.0;
-    final double min_correction_factor =  // 1.0/16;
-                                    1.0/8;
-
-    final int iterationsToDo = 20;
-    for (int i = 0; i < iterationsToDo; i++) {
-      final BigDecimal[][] matrixB_1 = multiply(matrixX);
-      final BigDecimal currentError = subtractBfromA(matrixB_1, matrixB);
-
-      if (currentError.compareTo(bestError) < 0) {
-        bestError = currentError;
-        bestSolution = matrixX;
-        if (i >= iterationsToDo || currentError.doubleValue() == 0) {
-          return bestSolution;
-        }
-      } else {
-        correctionFactor /= 2;
-        if (correctionFactor < min_correction_factor || i >=  iterationsToDo) {
-          return bestSolution;
-        }
-      }
-
-      deltaX = solve(matrixB_1);
-      matrixX = subtractMatrices(matrixX, deltaX, correctionFactor);
+    final BigDecimal[][] matrixX = solve(deepCopyOf(matrixB));
+    BigDecimal previousRatio = null;                // Infinity
+    for (int i = 0; i < MAX_REFINEMENT_ITERATIONS; i++) {
+      final BigDecimal[][] correction = solve(residual(matrixX, matrixB));
+      final BigDecimal ratio = correctionRatio(correction, matrixX);
+      if (!isLess(ratio, previousRatio))            // Doesn't converge
+        break;
+      for (int j = 0; j < size; j++)
+        for (int k = 0; k < size; k++)
+          matrixX[j][k] = matrixX[j][k].subtract(correction[j][k], mc2);
+      if (isNegligibleOrSlow(ratio, previousRatio))
+        break;
+      previousRatio = ratio;
     }
-
+    for (int j = 0; j < size; j++)
+      for (int k = 0; k < size; k++)
+        matrixX[j][k] = matrixX[j][k].round(mc);    // The solution is accumulated with extra digits, the result has the precision set
     return matrixX;
   }
 
-  /**
-   * Subtracts subtrahend from minuend and computes the MSE of the difference D as sqrt(sum(D[i][j]^2)/N)
-   * @param minuend
-   * @param subtrahend
-   * @return
-   */
-  private BigDecimal subtractBfromA(BigDecimal[][] minuend, BigDecimal[][] subtrahend) {
-    final int size = minuend.length;
-    BigDecimal mse = BigDecimal.ZERO;
+  /** Computes the residual {@code A * X - B} with twice the precision of the computations, as {@link #residual(BigDecimal[])} */
+  private BigDecimal[][] residual(BigDecimal[][] matrixX, BigDecimal[][] matrixB) {
+    // The columns of X become rows, so that the inner loop goes along two arrays, with fewer cache misses
+    final BigDecimal[][] transposed = transpose(matrixX);
+    final BigDecimal[][] result = new BigDecimal[size][size];
     for (int i = 0; i < size; i++) {
       for (int j = 0; j < size; j++) {
-        final BigDecimal d = minuend[i][j] = minuend[i][j].subtract(subtrahend[i][j], mc2);
-        mse = mse.add(d.multiply(d, mc2), mc2);
+        BigDecimal sum = matrixB[i][j].negate();
+        for (int k = 0; k < size; k++)
+          sum = sum.add(matrix[i][k].multiply(transposed[j][k]), mcResidual);
+        result[i][j] = sum.round(mc2);
       }
     }
-    return BigDecimal.valueOf(Math.sqrt(mse.doubleValue() / (size * size)));
+    return result;
   }
 
-  private BigDecimal[][] subtractMatrices(BigDecimal[][] minuend, BigDecimal[][] subtrahend, double correctionFactor) {
-    final int size = minuend.length;
-    for (int i = 0; i < size; i++) {
+  /** The greatest over the columns ratio of the greatest absolute value of the correction to that of the solution, {@code null} for infinity */
+  private static BigDecimal correctionRatio(BigDecimal[][] correction, BigDecimal[][] solution) {
+    final int size = solution.length;
+    final BigDecimal[] maxCorrections = new BigDecimal[size], maxSolutions = new BigDecimal[size];
+    java.util.Arrays.fill(maxCorrections, BigDecimal.ZERO);
+    java.util.Arrays.fill(maxSolutions, BigDecimal.ZERO);
+    for (int i = 0; i < size; i++)
       for (int j = 0; j < size; j++) {
-        minuend[i][j] = minuend[i][j].subtract(subtrahend[i][j].multiply(new BigDecimal(correctionFactor), mc), mc);
+        maxCorrections[j] = maxCorrections[j].max(correction[i][j].abs());
+        maxSolutions[j] = maxSolutions[j].max(solution[i][j].abs());
       }
+    BigDecimal result = BigDecimal.ZERO;
+    for (int j = 0; j < size; j++) {
+      final BigDecimal ratio = ratio(maxCorrections[j], maxSolutions[j]);
+      if (ratio == null)
+        return null;
+      result = result.max(ratio);
     }
-    return minuend;
+    return result;
   }
 
   /* *****************************************************************************

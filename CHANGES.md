@@ -1,5 +1,24 @@
 # Changes
 
+## 1.1.2 (2026-12)
+
+New iterative refinement in the accurate methods (`solveAccurately()`, `solveSPDAccurately()`, `inverseAccurately()`)
+of all the three classes. The API is the same.
+
+- The residuals are computed with twice the precision of the type: the rounding errors of the products are found
+  with `Math.fma()` (`DoubleMatrix`) or `QuadMath.fma()` (`QuadrupleMatrix`) and accumulated together with the errors
+  of the additions; `BigDecimalMatrix` multiplies exactly and adds with twice the precision. The refined solutions
+  are usually the exact ones, correctly rounded, also for ill-conditioned matrices, where the previous versions
+  could not improve the solution much.
+- The iterations stop when the correction becomes negligible or decreases less than twice, instead of continuing
+  until the residual stops decreasing. The solutions of matrix equations and the inversions are 2.4 - 7 times faster
+  (`QuadrupleMatrix`, 400 x 400: `solveAccurately(Matrix)` 81.5 -> 23.1 s, `inverseAccurately()` 65.6 -> 26.8 s).
+- Fixed: `solveAccurately(Matrix)` and `inverseAccurately()` returned the last solution found instead of the best one,
+  because the best one was changed in place by the following correction.
+- The accurate solutions of `BigDecimalMatrix` are accumulated with 10 extra digits and rounded to the precision set
+  for the matrix; previously the vector solutions were returned with the 10 extra digits.
+- Quadruple is updated to 1.7.1.
+
 ## 1.1.1 (2026-12)
 
 - Quadruple is updated to 1.7.0. The computations and their results are the same. The jar of Quadruple 1.7.0 is

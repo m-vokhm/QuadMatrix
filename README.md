@@ -29,7 +29,7 @@ The arguments of the operations can be of the same types (all the elements of an
 and the results can be obtained as arrays of any of them.
  
 For solving equations and inversion, there are additional methods with higher accuracy which use
-iterative refinement of the solution.
+iterative refinement of the solution, with the residuals computed with twice the precision of the type.
 
 The current version is ***limited to square matrices*** and ***does not provide any optimization for sparse matrices***.
 Although the classes are immutable in the sense that the user can not change their inner states after they are created,
@@ -43,13 +43,13 @@ The main goal of the project was to provide an opportunity to solve matrix-depen
 
 #### Getting started
 
-The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.7.0. The jar files of both libraries
+The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.7.1. The jar files of both libraries
 are attached to their releases on GitHub ([QuadMatrix](https://github.com/m-vokhm/QuadMatrix/releases),
 [Quadruple](https://github.com/m-vokhm/Quadruple/releases)), they are not published in Maven Central.
 To use them in a Maven project, install the jars to the local repository:
 
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.7.0.jar
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.1.1.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.7.1.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.1.2.jar
 
 and add the dependency (Quadruple is added automatically):
 
@@ -57,7 +57,7 @@ and add the dependency (Quadruple is added automatically):
 <dependency>
   <groupId>com.mvohm.quadmatrix</groupId>
   <artifactId>QuadMatrix</artifactId>
-  <version>1.1.1</version>
+  <version>1.1.2</version>
 </dependency>
 ```
 
@@ -108,9 +108,10 @@ are shown in the diagrams and tables below. `BigDecimalMatrix (40)` and `BigDeci
 of the solution, SPD means a symmetric positive-definite matrix, solved with Cholesky decomposition.
 The results obtained with the classic [JAMA](https://math.nist.gov/javanumerics/jama/) matrix library are added for reference.
 
-`QuadrupleMatrix` is 7 - 18 times faster than `BigDecimalMatrix` with 40 digits,
-which is the closest to it in accuracy (the errors of `QuadrupleMatrix` are 1.4 - 120 times greater), and 7 - 24 times faster than `BigDecimalMatrix` with 80 digits.
-The price of the accuracy in comparison with `DoubleMatrix` is calculations that take 48 - 353 times longer.
+`QuadrupleMatrix` is 4 - 18 times faster than `BigDecimalMatrix` with 40 digits,
+which is the closest to it in accuracy (the errors of the simple methods of `QuadrupleMatrix` are up to 15 times greater,
+the accurate methods of both usually find the solutions to the last digit), and 6 - 25 times faster than `BigDecimalMatrix` with 80 digits.
+The price of the accuracy in comparison with `DoubleMatrix` is calculations that take 43 - 325 times longer.
 
 ![Time per operation](doc/readme-images/times.svg)
 
@@ -120,38 +121,47 @@ Time, ms:
 
 | Operation | JAMA | DoubleMatrix | QuadrupleMatrix | BigDecimalMatrix (40) | BigDecimalMatrix (80) |
 |---|---:|---:|---:|---:|---:|
-| Ax = b | 11.6 | 4.1 | 535 | 9,583 | 13,076 |
-| Ax = b, accurate |  | 9.5 | 695 | 11,061 | 14,690 |
-| Ax = b, SPD | 5.8 | 5.7 | 392 | 4,046 | 5,961 |
-| Ax = b, SPD, accurate |  | 10.9 | 524 | 5,108 | 7,439 |
-| AX = B | 41.1 | 30.5 | 2,296 | 37,806 | 51,551 |
-| AX = B, accurate |  | 474 | 81,547 | 543,896 | 905,572 |
-| Inversion | 41.3 | 29.4 | 1,971 | 28,309 | 38,502 |
-| Inversion, accurate |  | 448 | 65,645 | 536,101 | 720,220 |
-| Multiplication | 38.0 | 12.7 | 4,477 | 30,055 | 32,449 |
+| Ax = b | 12.6 | 4.2 | 557 | 10,305 | 13,919 |
+| Ax = b, accurate |  | 5.1 | 691 | 10,294 | 14,067 |
+| Ax = b, SPD | 6.2 | 6.1 | 261 | 4,520 | 6,505 |
+| Ax = b, SPD, accurate |  | 6.7 | 506 | 4,652 | 6,650 |
+| AX = B | 38.2 | 33.4 | 2,229 | 41,161 | 56,507 |
+| AX = B, accurate |  | 135 | 23,112 | 100,083 | 127,638 |
+| Inversion | 39.3 | 33.7 | 2,207 | 31,091 | 42,045 |
+| Inversion, accurate |  | 137 | 26,849 | 117,046 | 154,301 |
+| Multiplication | 41.3 | 14.2 | 4,609 | 33,047 | 35,055 |
 
 Errors, `sqrt(MSE)`, relative to the range of the values of the expected result:
 
 | Operation | JAMA | DoubleMatrix | QuadrupleMatrix | BigDecimalMatrix (40) | BigDecimalMatrix (80) |
 |---|---:|---:|---:|---:|---:|
-| Ax = b | 1.4E-13 | 1.6E-13 | 1.4E-36 | 7.4E-38 | 8.1E-77 |
-| Ax = b, accurate |  | 2.0E-15 | 8.2E-39 | 1.9E-39 | 2.6E-79 |
-| Ax = b, SPD | 1.1E-13 | 1.1E-13 | 1.6E-36 | 2.5E-37 | 2.5E-77 |
-| Ax = b, SPD, accurate |  | 1.8E-14 | 1.7E-37 | 1.6E-38 | 1.6E-78 |
-| AX = B | 6.3E-14 | 3.9E-14 | 1.0E-36 | 7.2E-37 | 6.5E-78 |
-| AX = B, accurate |  | 6.3E-15 | 4.5E-39 | 5.0E-40 | 3.0E-80 |
-| Inversion | 6.5E-14 | 3.7E-14 | 3.4E-37 | 3.5E-38 | 8.2E-78 |
-| Inversion, accurate |  | 5.7E-16 | 5.2E-38 | 4.3E-40 | 1.3E-79 |
-| Multiplication | 1.3E-18 | 1.6E-19 | 1.2E-40 | 8.0E-42 | 7.9E-82 |
+| Ax = b | 1.4E-13 | 1.7E-13 | 9.9E-37 | 2.1E-37 | 9.5E-78 |
+| Ax = b, accurate |  | 2.3E-15 | 0 | 9.0E-44 | 0 |
+| Ax = b, SPD | 1.1E-13 | 1.2E-13 | 1.6E-36 | 2.7E-37 | 2.7E-77 |
+| Ax = b, SPD, accurate |  | 1.2E-14 | 7.6E-41 | 5.4E-40 | 0 |
+| AX = B | 1.1E-13 | 3.0E-14 | 1.6E-36 | 1.2E-37 | 1.3E-76 |
+| AX = B, accurate |  | 1.8E-15 | 0 | 0 | 0 |
+| Inversion | 7.9E-14 | 2.5E-14 | 3.9E-37 | 4.4E-38 | 5.7E-78 |
+| Inversion, accurate |  | 6.2E-16 | 3.4E-38 | 2.4E-40 | 1.1E-79 |
+| Multiplication | 1.3E-18 | 1.6E-19 | 1.2E-40 | 7.9E-42 | 8.1E-82 |
+
+A zero error does not mean an infinitely accurate result: it means that the found values coincide with the expected ones,
+i.e. the actual error does not exceed half a unit in the last place (ulp) — a smaller error can not be seen
+because of the limited resolution of the floating-point representation of numbers. The accurate methods compute
+the residuals with twice the precision of the type, so that their solutions are usually the exact ones, correctly rounded.
+Here the expected solutions of `QuadrupleMatrix` and `BigDecimalMatrix` are random `double` values, therefore
+the exact solutions are often representable, and the accurate methods find them exactly. The expected solutions
+of `DoubleMatrix` and JAMA are the same, but the right-hand sides of their systems are rounded to `double`,
+therefore the exact solutions of their systems differ from the expected ones.
+The error of inversion is the deviation of the product of the matrix by the found inversion from the unity matrix,
+it is not zero even for a correctly rounded inversion.
 
 The errors of multiplication by `DoubleMatrix` and JAMA are the differences from the exact product rounded to `double`,
 therefore they are less than the precision of `double`. The factors for `QuadrupleMatrix` multiplication are random values
 that use all the 128 bits of the mantissa.
 
-Measured with version 1.0.1 and Quadruple 1.3.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13.
-The computations in versions 1.1.0 (with Quadruple 1.4.0) and 1.1.1 (with Quadruple 1.7.0) are the same.
-Version 1.1.1 solves systems of equations on Java 21 5–10% faster than shown here, because of the faster arithmetic
-of Quadruple 1.7.0; the inversion and the multiplication take the same time.
+Measured with version 1.1.2 and Quadruple 1.7.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13,
+each operation in a separate JVM.
 The times depend on the hardware and on the version of Java.
 The tool used for the measurements is a separate project, [QuadMatrixMeasurements](https://github.com/m-vokhm/QuadMatrixMeasurements).
 
