@@ -50,7 +50,7 @@ are attached to their releases on GitHub ([QuadMatrix](https://github.com/m-vokh
 To use them in a Maven project, install the jars to the local repository:
 
     mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.7.1.jar
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.2.1.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.2.2.jar
 
 and add the dependency (Quadruple is added automatically):
 
@@ -58,7 +58,7 @@ and add the dependency (Quadruple is added automatically):
 <dependency>
   <groupId>com.mvohm.quadmatrix</groupId>
   <artifactId>QuadMatrix</artifactId>
-  <version>1.2.1</version>
+  <version>1.2.2</version>
 </dependency>
 ```
 

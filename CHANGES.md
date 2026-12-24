@@ -1,5 +1,16 @@
 # Changes
 
+## 1.2.2 (2026-12)
+
+Bug fix. The API is the same as in 1.2.1.
+
+- Fixed: the accurate methods of `QuadrupleMatrix` without scaling (`setDefaultScaling(false)`, or the constructors
+  with `needToScale = false`) returned wrong results: the LU-decomposition shared the `Quadruple` instances
+  with the matrix and modified them, so the residuals were computed with a spoiled matrix. It affected
+  `solveAccurately(Matrix)` and `inverseAccurately()` since 1.1.0, and also `solveAccurately()` of vectors since 1.1.2.
+  `QuadrupleMatrix` with scaling (the default), `DoubleMatrix` and `BigDecimalMatrix` were not affected.
+- New tests of the iterative refinement on systems with exactly known solutions.
+
 ## 1.2.1 (2026-12)
 
 Parallel Cholesky decomposition. The API and the results are the same as in 1.2.0.
