@@ -50,7 +50,7 @@ are attached to their releases on GitHub ([QuadMatrix](https://github.com/m-vokh
 To use them in a Maven project, install the jars to the local repository:
 
     mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.7.1.jar
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.2.0.jar
+    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.2.1.jar
 
 and add the dependency (Quadruple is added automatically):
 
@@ -58,7 +58,7 @@ and add the dependency (Quadruple is added automatically):
 <dependency>
   <groupId>com.mvohm.quadmatrix</groupId>
   <artifactId>QuadMatrix</artifactId>
-  <version>1.2.0</version>
+  <version>1.2.1</version>
 </dependency>
 ```
 
@@ -104,8 +104,9 @@ and `getQuadValueSolution()` returns the solution as an array of `QuadValue`s.
 #### Parallel computations
 
 Since version 1.2.0, the matrices of size 50 x 50 and greater perform the most time-consuming operations in parallel,
-using the common `ForkJoinPool`: the LU-decomposition (except `DoubleMatrix`, for which it takes too little time to gain from that),
-solving the equations `A * X = B` and the inversion, both simple and accurate, and the multiplication by a matrix.
+using the common `ForkJoinPool`: the LU-decomposition and (since 1.2.1) the Cholesky decomposition (except `DoubleMatrix`,
+for which they take too little time to gain from that), solving the equations `A * X = B` and the inversion,
+both simple and accurate, and the multiplication by a matrix.
 The results are exactly the same as in a single thread: each element of the result is computed by the same operations
 in the same order. The threshold size can be changed, or the parallel computations can be turned off:
 
@@ -125,14 +126,15 @@ The results obtained with the classic [JAMA](https://math.nist.gov/javanumerics/
 
 `QuadrupleMatrix` is 4 - 19 times faster than `BigDecimalMatrix` with 40 digits,
 which is the closest to it in accuracy (the errors of the simple methods of `QuadrupleMatrix` are up to 14 times greater,
-the accurate methods of both usually find the solutions to the last digit), and 5 - 25 times faster than `BigDecimalMatrix` with 80 digits.
-The price of the accuracy in comparison with `DoubleMatrix` is calculations that take 15 - 142 times longer.
+the accurate methods of both usually find the solutions to the last digit), and 5 - 24 times faster than `BigDecimalMatrix` with 80 digits.
+The price of the accuracy in comparison with `DoubleMatrix` is calculations that take 9 - 142 times longer.
 
 The diagram shows the times in parallel, as by default (see [Parallel computations](#parallel-computations)), on 16 hardware threads;
 the table shows also the times in a single thread. In parallel, the operations with matrices (`AX = B`, the inversion and
 the multiplication) are 1.5 - 3.0 times faster for `DoubleMatrix`, 6.1 - 6.9 times faster for `QuadrupleMatrix`,
 6.1 - 6.6 and 6.4 - 6.9 times faster for `BigDecimalMatrix` with 40 and 80 digits.
-The solutions of vector equations are performed in a single thread, except the LU-decomposition of `QuadrupleMatrix` and `BigDecimalMatrix`.
+The solutions of vector equations are 3.6 - 5.5 times faster for `QuadrupleMatrix` and `BigDecimalMatrix`:
+their LU and Cholesky decompositions are performed in parallel, and the rest in a single thread.
 
 ![Time per operation](doc/readme-images/times.svg)
 
@@ -144,8 +146,8 @@ Time, ms, in a single thread / in parallel:
 |---|---:|---:|---:|---:|---:|
 | Ax = b | 12.7 | 4.4 / 4.3 | 572 / 112 | 10,012 / 1,957 | 13,716 / 2,515 |
 | Ax = b, accurate |  | 5.2 / 5.1 | 626 / 173 | 10,205 / 2,116 | 13,805 / 2,683 |
-| Ax = b, SPD | 6.2 | 6.1 / 6.1 | 267 / 259 | 4,579 / 4,567 | 6,523 / 6,494 |
-| Ax = b, SPD, accurate |  | 6.7 / 6.7 | 516 / 535 | 4,551 / 4,477 | 6,822 / 6,649 |
+| Ax = b, SPD | 6.2 | 6.1 / 6.1 | 257 / 55.7 | 4,617 / 870 | 6,595 / 1,216 |
+| Ax = b, SPD, accurate |  | 6.7 / 6.7 | 423 / 115 | 4,551 / 983 | 6,658 / 1,358 |
 | AX = B | 38.6 | 34.4 / 22.5 | 2,341 / 337 | 41,587 / 6,332 | 55,952 / 8,180 |
 | AX = B, accurate |  | 136 / 59.6 | 21,719 / 3,564 | 100,029 / 15,781 | 127,928 / 19,039 |
 | Inversion | 39.3 | 32.9 / 20.0 | 1,984 / 298 | 31,536 / 5,177 | 43,300 / 6,468 |
@@ -158,8 +160,8 @@ Errors, `sqrt(MSE)`, relative to the range of the values of the expected result:
 |---|---:|---:|---:|---:|---:|
 | Ax = b | 1.5E-13 | 1.7E-13 | 5.4E-36 | 6.1E-37 | 1.6E-77 |
 | Ax = b, accurate |  | 2.3E-15 | 0 | 1.8E-40 | 0 |
-| Ax = b, SPD | 1.1E-13 | 1.2E-13 | 1.6E-36 | 2.9E-37 | 3.0E-77 |
-| Ax = b, SPD, accurate |  | 1.2E-14 | 0 | 5.5E-40 | 0 |
+| Ax = b, SPD | 1.1E-13 | 1.2E-13 | 1.6E-36 | 2.7E-37 | 2.8E-77 |
+| Ax = b, SPD, accurate |  | 1.2E-14 | 6.0E-41 | 1.1E-39 | 0 |
 | AX = B | 1.1E-13 | 3.8E-14 | 7.2E-37 | 1.1E-36 | 1.3E-77 |
 | AX = B, accurate |  | 1.8E-15 | 0 | 0 | 0 |
 | Inversion | 7.3E-14 | 2.4E-14 | 6.4E-37 | 6.5E-37 | 4.2E-78 |
@@ -181,7 +183,8 @@ The errors of multiplication by `DoubleMatrix` and JAMA are the differences from
 therefore they are less than the precision of `double`. The factors for `QuadrupleMatrix` multiplication are random values
 that use all the 128 bits of the mantissa.
 
-Measured with version 1.2.0 and Quadruple 1.7.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13,
+Measured with versions 1.2.1 (the SPD solutions) and 1.2.0 (the other operations, their code is the same)
+and Quadruple 1.7.1 on AMD Ryzen 7 170, Ubuntu, BellSoft Liberica JDK 21.0.13,
 each operation in a separate JVM.
 The times depend on the hardware and on the version of Java.
 The tool used for the measurements is a separate project, [QuadMatrixMeasurements](https://github.com/m-vokhm/QuadMatrixMeasurements).

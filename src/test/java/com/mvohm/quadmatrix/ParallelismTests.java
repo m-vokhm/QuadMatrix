@@ -46,6 +46,7 @@ class ParallelismTests {
   private static final double[][] DATA = randomMatrix();
   private static final double[][] OTHER = randomMatrix();
   private static final double[] VECTOR = OTHER[0];
+  private static final double[][] SPD = spdMatrix(DATA);
 
   private static final List<Function<double[][], Matrix>> CONSTRUCTORS =
       List.of(DoubleMatrix::new, QuadrupleMatrix::new, BigDecimalMatrix::new);
@@ -115,28 +116,71 @@ class ParallelismTests {
         op("multiply(Matrix)",          m -> m.multiply(new DoubleMatrix(OTHER)).getData()),
         op("solve(double[])",           m -> m.solve(VECTOR)),
         op("solveAccurately(double[])", m -> m.solveAccurately(VECTOR)),
-        op("determinant()",             m -> m.determinant())
+        op("determinant()",             m -> m.determinant()),
+        spdOp("solveSPD(double[])",           m -> m.solveSPD(VECTOR)),
+        spdOp("solveSPDAccurately(double[])", m -> m.solveSPDAccurately(VECTOR))
     );
     return CONSTRUCTORS.stream().flatMap(constructor -> operations.stream().map(op ->
-        Arguments.of(constructor.apply(DATA).getClass().getSimpleName(), op[0], constructor, op[1])));
+        Arguments.of(constructor.apply(DATA).getClass().getSimpleName(), op[0], constructor, op[1], op[2])));
   }
 
   @ParameterizedTest(name = "{0}.{1}")
   @MethodSource("operations")
   @DisplayName("The results computed in parallel are the same as those computed in a single thread")
-  void testParallelResultsAreTheSame(String className, String opName, Function<double[][], Matrix> constructor, Operation operation) {
+  void testParallelResultsAreTheSame(String className, String opName, Function<double[][], Matrix> constructor,
+                                     double[][] data, Operation operation) {
     Matrix.setParallelismThreshold(Integer.MAX_VALUE);
-    final Object expected = operation.perform(constructor.apply(DATA));
+    final Object expected = operation.perform(constructor.apply(data));
     Matrix.setParallelismThreshold(Parallel.MIN_THRESHOLD);
-    final Object actual = operation.perform(constructor.apply(DATA));
+    final Object actual = operation.perform(constructor.apply(data));
 
     assertThat(actual)
         .withFailMessage("%s.%s computed in parallel differs from that computed in a single thread", className, opName)
         .isEqualTo(expected);
   }
 
+  static Stream<Arguments> constructors() {
+    return CONSTRUCTORS.stream().map(constructor -> Arguments.of(constructor.apply(DATA).getClass().getSimpleName(), constructor));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("constructors")
+  @DisplayName("In parallel, the Cholesky decomposition reports the first wrong row, asymmetric or not positively defined")
+  void testParallelCholeskyErrorsAreDetectedInOrder(String className, Function<double[][], Matrix> constructor) {
+    Matrix.setParallelismThreshold(Parallel.MIN_THRESHOLD);
+    assertThat(choleskyError(constructor, 10, 40)).as("Not positively defined row 10, asymmetric row 40").isEqualTo("NON_SPD");
+    assertThat(choleskyError(constructor, 40, 10)).as("Not positively defined row 40, asymmetric row 10").isEqualTo("ASYMMETRIC");
+  }
+
+  /** The error code after solveSPD() of the SPD matrix spoiled at the given rows */
+  private static String choleskyError(Function<double[][], Matrix> constructor, int nonSpdRow, int asymmetricRow) {
+    final double[][] data = spdMatrix(DATA);
+    data[nonSpdRow][nonSpdRow] = -1;
+    data[asymmetricRow][asymmetricRow / 2] += 0.5;
+    final Matrix matrix = constructor.apply(data);
+    assertThatThrownBy(() -> matrix.solveSPD(VECTOR)).isInstanceOf(IllegalArgumentException.class);
+    return matrix.getErrorCode();
+  }
+
   private static Object[] op(String name, Operation operation) {
-    return new Object[] {name, operation};
+    return new Object[] {name, DATA, operation};
+  }
+
+  private static Object[] spdOp(String name, Operation operation) {
+    return new Object[] {name, SPD, operation};
+  }
+
+  /** a * a^T + SIZE / 10 * I */
+  private static double[][] spdMatrix(double[][] a) {
+    final double[][] result = new double[SIZE][SIZE];
+    for (int i = 0; i < SIZE; i++)
+      for (int j = 0; j < SIZE; j++) {
+        double sum = i == j ? SIZE / 10.0 : 0;
+        for (int k = 0; k < SIZE; k++)
+          sum += a[i][k] * a[j][k];
+        result[i][j] = sum;
+      }
+    return result;
   }
 
   private static double[][] randomMatrix() {

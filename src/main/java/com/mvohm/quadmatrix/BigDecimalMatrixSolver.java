@@ -625,29 +625,59 @@ class BigDecimalMatrixSolver extends MatrixSolver {
 
   }
 
+  /**
+   * Cholesky decomposition, column by column: the diagonal element of the column first, then the elements below it,
+   * which are independent of each other and are computed in parallel for large matrices.
+   * Each element is computed by the same operations in the same order as in the row-by-row algorithm,
+   * and the errors are detected in the same order: an asymmetry of a row is reported instead of its diagonal element.
+   */
   private void decomposeCholesky() {
     choleskyDecomposition = new BigDecimal[size][size];   // If we are here, decomosition == null (called from within if statement)
+    final int asymmetricRow = firstAsymmetricRow();
+    final BigDecimal[] sums2 = new BigDecimal[size];      // The sums of the squares of the found elements of each row
+    java.util.Arrays.fill(sums2, BigDecimal.ZERO);
 
-    for (int i = 0; i < size; i++) {
-      BigDecimal sum2 = BigDecimal.ZERO;
-      for (int j = 0; j < i; j++) {
-        if (matrix[i][j].compareTo(matrix[j][i]) != 0)
-          throwCholeskyError(ErrorCodes.ASYMMETRIC);
+    for (int j = 0; j < size; j++) {
+      if (j == asymmetricRow)
+        throwCholeskyError(ErrorCodes.ASYMMETRIC);
 
-        BigDecimal sum = BigDecimal.ZERO;
-        for (int k = 0; k < j; k++)
-          sum = sum.add(choleskyDecomposition[i][k].multiply(choleskyDecomposition[j][k], mc), mc);
-
-        final BigDecimal s = choleskyDecomposition[i][j] = matrix[i][j].subtract(sum, mc).divide(choleskyDecomposition[j][j], mc);
-        sum2 = sum2.add(s.multiply(s, mc), mc);
-      }
-
-      final BigDecimal dd = matrix[i][i].subtract(sum2, mc);
+      final BigDecimal dd = matrix[j][j].subtract(sums2[j], mc);
       if (dd.signum() < 0 || Double.isInfinite(dd.doubleValue())) {
         throwCholeskyError(ErrorCodes.NON_SPD);
       }
 
-      choleskyDecomposition[i][i] = dd.sqrt(mc);
+      choleskyDecomposition[j][j] = dd.sqrt(mc);
+      final int column = j;
+      if (dd.signum() != 0)
+        Parallel.forEachRange(size, j + 1, size, (from, to) -> choleskyColumn(column, sums2, from, to));
+      else {                      // The division by 0 in the next row throws ArithmeticException, if the row is symmetric
+        if (j + 1 == asymmetricRow && asymmetricRow < size)
+          throwCholeskyError(ErrorCodes.ASYMMETRIC);
+        choleskyColumn(column, sums2, j + 1, size);
+      }
+    }
+  }
+
+  /** The index of the first row that differs from the corresponding column to the left of the diagonal, or size if none */
+  private int firstAsymmetricRow() {
+    for (int i = 0; i < size; i++)
+      for (int j = 0; j < i; j++)
+        if (matrix[i][j].compareTo(matrix[j][i]) != 0)
+          return i;
+    return size;
+  }
+
+  /** Computes the elements of the given column of the Cholesky decomposition in the rows from {@code from} to {@code to} */
+  private void choleskyColumn(int column, BigDecimal[] sums2, int from, int to) {
+    final BigDecimal[] row_j = choleskyDecomposition[column];
+    for (int i = from; i < to; i++) {
+      final BigDecimal[] row_i = choleskyDecomposition[i];
+      BigDecimal sum = BigDecimal.ZERO;
+      for (int k = 0; k < column; k++)
+        sum = sum.add(row_i[k].multiply(row_j[k], mc), mc);
+
+      final BigDecimal s = row_i[column] = matrix[i][column].subtract(sum, mc).divide(row_j[column], mc);
+      sums2[i] = sums2[i].add(s.multiply(s, mc), mc);
     }
   }
 

@@ -639,29 +639,58 @@ class QuadrupleMatrixSolver extends MatrixSolver {
     }
   }
 
+  /**
+   * Cholesky decomposition, column by column: the diagonal element of the column first, then the elements below it,
+   * which are independent of each other and are computed in parallel for large matrices.
+   * Each element is computed by the same operations in the same order as in the row-by-row algorithm,
+   * and the errors are detected in the same order: an asymmetry of a row is reported instead of its diagonal element.
+   */
   private void decomposeCholesky() {
     choleskyDecomposition = new Quadruple[size][size];   // If we are here, decomosition == null (called from within if statement)
-
+    final int asymmetricRow = firstAsymmetricRow();
+    final Quadruple[] sums2 = new Quadruple[size];        // The sums of the squares of the found elements of each row
     for (int i = 0; i < size; i++) {
-      final Quadruple sum2 = new Quadruple();
-      for (int j = 0; j < i; j++) {
-        if (matrix[i][j].compareTo(matrix[j][i]) != 0)
-          throwCholeskyError(ErrorCodes.ASYMMETRIC);
+      sums2[i] = new Quadruple();
+      for (int j = 0; j <= i; j++)                        // Row by row, so that the elements of a row are close in memory:
+        choleskyDecomposition[i][j] = new Quadruple();    // it is faster for large matrices
+    }
 
-        final Quadruple sum = new Quadruple();
-        for (int k = 0; k < j; k++)
-          sum.add(Quadruple.multiply(choleskyDecomposition[i][k], choleskyDecomposition[j][k]));
+    for (int j = 0; j < size; j++) {
+      if (j == asymmetricRow)
+        throwCholeskyError(ErrorCodes.ASYMMETRIC);
 
-        final Quadruple s = choleskyDecomposition[i][j] = Quadruple.subtract(matrix[i][j], sum).divide(choleskyDecomposition[j][j]);
-        sum2.add(Quadruple.multiply(s, s));
-      }
-
-      final Quadruple dd = Quadruple.subtract(matrix[i][i], sum2);
+      final Quadruple dd = Quadruple.subtract(matrix[j][j], sums2[j]);
       if (dd.isNegative() || dd.isInfinite() || dd.isNaN()) {
         throwCholeskyError(ErrorCodes.NON_SPD);
       }
 
-      choleskyDecomposition[i][i] = dd.sqrt();
+      choleskyDecomposition[j][j].assign(dd).sqrt();
+      final int column = j;
+      Parallel.forEachRange(size, j + 1, size, (from, to) -> choleskyColumn(column, sums2, from, to));
+    }
+  }
+
+  /** The index of the first row that differs from the corresponding column to the left of the diagonal, or size if none */
+  private int firstAsymmetricRow() {
+    for (int i = 0; i < size; i++)
+      for (int j = 0; j < i; j++)
+        if (matrix[i][j].compareTo(matrix[j][i]) != 0)
+          return i;
+    return size;
+  }
+
+  /** Computes the elements of the given column of the Cholesky decomposition in the rows from {@code from} to {@code to} */
+  private void choleskyColumn(int column, Quadruple[] sums2, int from, int to) {
+    final Quadruple[] row_j = choleskyDecomposition[column];
+    final Quadruple product = new Quadruple();
+    for (int i = from; i < to; i++) {
+      final Quadruple[] row_i = choleskyDecomposition[i];
+      final Quadruple sum = new Quadruple();
+      for (int k = 0; k < column; k++)
+        sum.add(product.assign(row_i[k]).multiply(row_j[k]));
+
+      final Quadruple s = row_i[column].assign(matrix[i][column]).subtract(sum).divide(row_j[column]);
+      sums2[i].add(product.assign(s).multiply(s));
     }
   }
 

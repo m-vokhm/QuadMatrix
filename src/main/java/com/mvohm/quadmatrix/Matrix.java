@@ -89,12 +89,13 @@ public abstract class Matrix {
   /**
    * Sets the size of the matrix, starting from which the matrices of all the subclasses perform the most
    * time-consuming operations in parallel, using the common {@link java.util.concurrent.ForkJoinPool}:
-   * LU-decomposition, solving the equations {@code A * X = B} and the inversion (both simple and accurate),
-   * and the multiplication by a matrix (for {@code DoubleMatrix}, the LU-decomposition takes too little time to gain
-   * from that and is always performed in a single thread). For matrices of smaller sizes, these operations are performed in a single thread.
+   * LU-decomposition and Cholesky decomposition, solving the equations {@code A * X = B} and the inversion
+   * (both simple and accurate), and the multiplication by a matrix (for {@code DoubleMatrix}, the decompositions take
+   * too little time to gain from that and are always performed in a single thread). For matrices of smaller sizes,
+   * these operations are performed in a single thread.
    * <br>The results don't depend on the number of threads: each element of the result is computed by the same
-   * operations in the same order. The vector solutions, the Cholesky decomposition and other operations
-   * are always performed in a single thread.
+   * operations in the same order. The other operations, including the forward and back substitutions
+   * of the vector solutions, are always performed in a single thread.
    * <br>The default threshold is {@value Parallel#DEFAULT_THRESHOLD}. To perform all the operations in a single thread,
    * set the threshold to {@link Integer#MAX_VALUE}.
    * <br>The threshold is common for all the threads; the operations that have already started use the previous value.

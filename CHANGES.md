@@ -1,5 +1,17 @@
 # Changes
 
+## 1.2.1 (2026-12)
+
+Parallel Cholesky decomposition. The API and the results are the same as in 1.2.0.
+
+- `QuadrupleMatrix` and `BigDecimalMatrix` of size 50 x 50 and greater (see `Matrix.setParallelismThreshold()`) perform
+  the Cholesky decomposition in parallel: it is computed column by column, and the elements of a column below
+  the diagonal are computed in parallel, each by the same operations in the same order as in a single thread.
+  The errors (an asymmetric or not positively defined matrix) are reported in the same order as before.
+- On 16 hardware threads, 400 x 400: `solveSPD()` is 4.6 - 5.4 times faster for `QuadrupleMatrix` and `BigDecimalMatrix`
+  (e.g. `QuadrupleMatrix` 257 -> 56 ms), `solveSPDAccurately()` 3.7 - 4.9 times faster (`QuadrupleMatrix` 423 -> 115 ms).
+  In a single thread, the speed is the same as in 1.2.0.
+
 ## 1.2.0 (2026-12)
 
 Parallel computations. The results are the same as in 1.1.2.
