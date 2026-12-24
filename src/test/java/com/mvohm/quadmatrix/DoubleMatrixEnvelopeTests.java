@@ -23,6 +23,8 @@ import java.util.Random;
 import java.lang.IllegalArgumentException;
 import java.math.BigDecimal;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -86,6 +88,20 @@ public class DoubleMatrixEnvelopeTests {
     SAMPLE_DOUBLE_MATRIX = new DoubleMatrix(SAMPLE_MATRIX_DATA);
     SAMPLE_ANOTHER_MATRIX_DATA = deepCopyOf(SAMPLE_MATRIX_DATA);
     SAMPLE_ANOTHER_MATRIX_DATA[1][1] += 0.123;
+  }
+
+  // The tests change the default scaling of DoubleMatrix; it is restored after each test,
+  // so that the tests in other classes don't depend on the order of execution
+  private boolean savedDefaultScaling;
+
+  @BeforeEach
+  void saveDefaults() {
+    savedDefaultScaling = DoubleMatrix.getDefaultScaling();
+  }
+
+  @AfterEach
+  void restoreDefaults() {
+    DoubleMatrix.setDefaultScaling(savedDefaultScaling);
   }
 
   /*################################################################################

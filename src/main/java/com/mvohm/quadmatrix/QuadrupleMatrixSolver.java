@@ -725,7 +725,7 @@ class QuadrupleMatrixSolver extends MatrixSolver {
     } else {
       for (int i = 0; i < size; i++) {
         rowScales[i] = Quadruple.one();
-        luDecomposition[i] = matrix[i].clone() ;
+        luDecomposition[i] = deepCopyOf(matrix[i]);    // New instances: the decomposition modifies them in place
       }
     }
   }
