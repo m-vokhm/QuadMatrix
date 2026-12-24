@@ -23,6 +23,8 @@ import java.util.Random;
 import java.lang.IllegalArgumentException;
 import java.math.BigDecimal;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -75,6 +77,24 @@ public class BigDecimalMatrixEnvelopeTests {
   private static final int SAMPLE_MATRIX_SIZE                   = 10;
   private static final Random RANDOM                            = new Random(12345);
   private static final double[][] SAMPLE_MATRIX_DATA            = new double[SAMPLE_MATRIX_SIZE][SAMPLE_MATRIX_SIZE];
+
+  // The tests change the global defaults of BigDecimalMatrix; they are restored after each test,
+  // so that the tests in other classes don't depend on the order of execution
+  private int     savedDefaultPrecision;
+  private boolean savedDefaultScaling;
+
+  @BeforeEach
+  void saveDefaults() {
+    savedDefaultPrecision = BigDecimalMatrix.getDefaultPrecision();
+    savedDefaultScaling   = BigDecimalMatrix.getDefaultScaling();
+  }
+
+  @AfterEach
+  void restoreDefaults() {
+    BigDecimalMatrix.setDefaultPrecision(savedDefaultPrecision);
+    BigDecimalMatrix.setDefaultScaling(savedDefaultScaling);
+  }
+
   private static final double[][] SAMPLE_TOO_LARGE_MATRIX_DATA  = new double[SAMPLE_MATRIX_SIZE + 1][SAMPLE_MATRIX_SIZE + 1];
   private static final double[][] NONSQUARE_ARRAY               = new double[SAMPLE_MATRIX_SIZE][SAMPLE_MATRIX_SIZE + 1];
   private static final Quadruple[][] SAMPLE_QUADRUPLE_DATA      = new Quadruple[SAMPLE_MATRIX_SIZE][SAMPLE_MATRIX_SIZE];

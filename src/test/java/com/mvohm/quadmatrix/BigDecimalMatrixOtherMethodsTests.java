@@ -138,13 +138,14 @@ public class BigDecimalMatrixOtherMethodsTests {
   private static Quadruple[][]        sampleRandomMultipliedByFactorAsQuadruples;
   private static BigDecimal[][]       sampleRandomMultipliedByQuadrupleFactorAsBigDecimals;
 
-  private static MathContext          MC = new MathContext(BigDecimalMatrix.getDefaultPrecision(), RoundingMode.HALF_EVEN);
+  private static MathContext          MC; // Set in setup(), after the default precision is set
 
   @BeforeAll
   static void setup() {
     Locale.setDefault(Locale.US);
     BigDecimalMatrix.setDefaultScaling(true);
     BigDecimalMatrix.setDefaultPrecision(40);
+    MC = new MathContext(BigDecimalMatrix.getDefaultPrecision(), RoundingMode.HALF_EVEN);
 
     sampleRandomMultipliedByFactor = deepCopyOf(sampleRandomMatrixData);
     final int size = sampleRandomMultipliedByFactor.length;
