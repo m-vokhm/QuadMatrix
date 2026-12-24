@@ -134,11 +134,17 @@ class BigDecimalMatrixSolver extends MatrixSolver {
 
     // Copy right hand side with pivoting and scaling
     final BigDecimal[][] matrixX = scaleAndPermute(matrixB, pivot); // Spoils matrixB, and returns a new array
+    // The columns of X are independent of each other
+    Parallel.forEachRange(size, 0, size, (from, to) -> solveColumns(matrixX, from, to));
+    return matrixX;
+  }
 
+  /** Solves {@code L * U * X = Y} for the columns of X from {@code from} (inclusive) to {@code to} (exclusive) */
+  private void solveColumns(BigDecimal[][] matrixX, int from, int to) {
     // Solve L*Y = B(piv,:)
     for (int k = 0; k < size; k++) {
       for (int i = k + 1; i < size; i++) {
-        for (int j = 0; j < size; j++) {
+        for (int j = from; j < to; j++) {
           matrixX[i][j] = matrixX[i][j].subtract(matrixX[k][j].multiply(luDecomposition[i][k], mc), mc);
         }
       }
@@ -146,17 +152,15 @@ class BigDecimalMatrixSolver extends MatrixSolver {
 
     // Solve U * X = Y;
     for (int k = size - 1; k >= 0; k--) {
-      for (int j = 0; j < size; j++) {
+      for (int j = from; j < to; j++) {
         matrixX[k][j] = matrixX[k][j].divide(luDecomposition[k][k], mc);
       }
       for (int i = 0; i < k; i++) {
-        for (int j = 0; j < size; j++) {
+        for (int j = from; j < to; j++) {
           matrixX[i][j] = matrixX[i][j].subtract(matrixX[k][j].multiply(luDecomposition[i][k], mc), mc);
         }
       }
     }
-
-    return matrixX;
   }
 
   /* ********************************************************************************
@@ -209,15 +213,17 @@ class BigDecimalMatrixSolver extends MatrixSolver {
     // The columns of the factor become rows, so that the inner loop goes along two arrays, with fewer cache misses
     final BigDecimal[][] transposed = transpose(factor);
     final BigDecimal[][] product = new BigDecimal[size][size];
-    final BigDecimal[] prodVector = new BigDecimal[size];
-    for (int i = 0; i < size; i++) {
-      for (int j = 0; j < size; j++) {
-        for (int k = 0; k < size; k++) {
-          prodVector[k] = matrix[i][k].multiply(transposed[j][k], mc);
+    Parallel.forEachRange(size, 0, size, (from, to) -> {
+      final BigDecimal[] prodVector = new BigDecimal[size];
+      for (int i = from; i < to; i++) {
+        for (int j = 0; j < size; j++) {
+          for (int k = 0; k < size; k++) {
+            prodVector[k] = matrix[i][k].multiply(transposed[j][k], mc);
+          }
+          product[i][j] = sumOfVector(prodVector);
         }
-        product[i][j] = sumOfVector(prodVector);
       }
-    }
+    });
     return product;
   }
 
@@ -538,14 +544,16 @@ class BigDecimalMatrixSolver extends MatrixSolver {
     // The columns of X become rows, so that the inner loop goes along two arrays, with fewer cache misses
     final BigDecimal[][] transposed = transpose(matrixX);
     final BigDecimal[][] result = new BigDecimal[size][size];
-    for (int i = 0; i < size; i++) {
-      for (int j = 0; j < size; j++) {
-        BigDecimal sum = matrixB[i][j].negate();
-        for (int k = 0; k < size; k++)
-          sum = sum.add(matrix[i][k].multiply(transposed[j][k]), mcResidual);
-        result[i][j] = sum.round(mc2);
+    Parallel.forEachRange(size, 0, size, (from, to) -> {
+      for (int i = from; i < to; i++) {
+        for (int j = 0; j < size; j++) {
+          BigDecimal sum = matrixB[i][j].negate();
+          for (int k = 0; k < size; k++)
+            sum = sum.add(matrix[i][k].multiply(transposed[j][k]), mcResidual);
+          result[i][j] = sum.round(mc2);
+        }
       }
-    }
+    });
     return result;
   }
 
@@ -597,16 +605,19 @@ class BigDecimalMatrixSolver extends MatrixSolver {
       if (row_i[i].doubleValue() != 0) {                // Do we better compute some threshold here?
                                                         // Some practically unsolvable matrices may have non-zero here
         final BigDecimal row_i_i = BigDecimal.ONE.divide(row_i[i], mc);
-
-        for (int j = i + 1; j < size; j++) {
-          final BigDecimal[] row_j = luDecomposition[j];
-          if (row_j[i].doubleValue() != 0) {
-            final BigDecimal row_j_i = row_j[i] = row_j[i].multiply(row_i_i, mc); // !!!
-            for (int k = i + 1; k < size; k++) {
-              row_j[k] = row_j[k].subtract(row_i[k].multiply(row_j_i, mc), mc);
+        final int column = i;
+        // The rows below the i-th are independent of each other
+        Parallel.forEachRange(size, i + 1, size, (from, to) -> {
+          for (int j = from; j < to; j++) {
+            final BigDecimal[] row_j = luDecomposition[j];
+            if (row_j[column].doubleValue() != 0) {
+              final BigDecimal row_j_i = row_j[column] = row_j[column].multiply(row_i_i, mc); // !!!
+              for (int k = column + 1; k < size; k++) {
+                row_j[k] = row_j[k].subtract(row_i[k].multiply(row_j_i, mc), mc);
+              }
             }
           }
-        }
+        });
       } else {
         throwNonInvertibleError();
       }

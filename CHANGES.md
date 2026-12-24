@@ -1,5 +1,21 @@
 # Changes
 
+## 1.2.0 (2026-12)
+
+Parallel computations. The results are the same as in 1.1.2.
+
+- The matrices of size 50 x 50 and greater perform the most time-consuming operations in parallel, using the common
+  `ForkJoinPool`: the LU-decomposition (except `DoubleMatrix`), solving `A * X = B` and the inversion (simple and accurate),
+  and the multiplication by a matrix. Each element of the result is computed by the same operations in the same order
+  as in a single thread, so the results don't depend on the number of threads.
+- New methods `Matrix.setParallelismThreshold(int)` and `Matrix.getParallelismThreshold()` set and return the size
+  of the matrix to start the parallel computations from; `setParallelismThreshold(Integer.MAX_VALUE)` turns them off.
+- `QuadrupleMatrix` creates fewer temporary objects in the inner loops.
+- On 16 hardware threads, 400 x 400: the operations with matrices are 6 - 7 times faster for `QuadrupleMatrix`
+  and `BigDecimalMatrix` (e.g. `QuadrupleMatrix` inversion 1.98 s -> 0.30 s, multiplication 4.65 s -> 0.70 s)
+  and 1.5 - 3 times faster for `DoubleMatrix`; the solutions of vector equations are 3.6 - 5.5 times faster
+  for `QuadrupleMatrix` and `BigDecimalMatrix` thanks to the parallel LU-decomposition.
+
 ## 1.1.2 (2026-12)
 
 New iterative refinement in the accurate methods (`solveAccurately()`, `solveSPDAccurately()`, `inverseAccurately()`)

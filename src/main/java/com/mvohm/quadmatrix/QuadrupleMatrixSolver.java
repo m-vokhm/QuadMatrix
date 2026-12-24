@@ -129,29 +129,34 @@ class QuadrupleMatrixSolver extends MatrixSolver {
 
     // Copy right hand side with pivoting and scaling
     final Quadruple[][] matrixX = scaleAndPermute(matrixB, pivot); // Spoils matrixB, and returns a new array
+    // The columns of X are independent of each other
+    Parallel.forEachRange(size, 0, size, (from, to) -> solveColumns(matrixX, from, to));
+    return matrixX;
+  }
 
+  /** Solves {@code L * U * X = Y} for the columns of X from {@code from} (inclusive) to {@code to} (exclusive) */
+  private void solveColumns(Quadruple[][] matrixX, int from, int to) {
+    final Quadruple product = new Quadruple();
     // Solve L*Y = B(piv,:)
     for (int k = 0; k < size; k++) {
       for (int i = k + 1; i < size; i++) {
-        for (int j = 0; j < size; j++) {
-          matrixX[i][j].subtract(Quadruple.multiply(matrixX[k][j], luDecomposition[i][k]));
+        for (int j = from; j < to; j++) {
+          matrixX[i][j].subtract(product.assign(matrixX[k][j]).multiply(luDecomposition[i][k]));
         }
       }
     }
 
     // Solve U * X = Y;
     for (int k = size - 1; k >= 0; k--) {
-      for (int j = 0; j < size; j++) {
+      for (int j = from; j < to; j++) {
         matrixX[k][j].divide(luDecomposition[k][k]);
       }
       for (int i = 0; i < k; i++) {
-        for (int j = 0; j < size; j++) {
-          matrixX[i][j].subtract(Quadruple.multiply(matrixX[k][j], luDecomposition[i][k]));
+        for (int j = from; j < to; j++) {
+          matrixX[i][j].subtract(product.assign(matrixX[k][j]).multiply(luDecomposition[i][k]));
         }
       }
     }
-
-    return matrixX;
   }
 
   /* ********************************************************************************
@@ -204,15 +209,17 @@ class QuadrupleMatrixSolver extends MatrixSolver {
     // The columns of the factor become rows, so that the inner loop goes along two arrays, with fewer cache misses
     final Quadruple[][] transposed = transpose(factor);
     final Quadruple[][] product = new Quadruple[size][size];
-    final Quadruple[] prodVector = new Quadruple[size];
-    for (int i = 0; i < size; i++) {
-      for (int j = 0; j < size; j++) {
-        for (int k = 0; k < size; k++) {
-          prodVector[k] = Quadruple.multiply(matrix[i][k], transposed[j][k]);
+    Parallel.forEachRange(size, 0, size, (from, to) -> {
+      final Quadruple[] prodVector = new Quadruple[size];
+      for (int i = from; i < to; i++) {
+        for (int j = 0; j < size; j++) {
+          for (int k = 0; k < size; k++) {
+            prodVector[k] = Quadruple.multiply(matrix[i][k], transposed[j][k]);
+          }
+          product[i][j] = sumOfVector(prodVector);
         }
-        product[i][j] = sumOfVector(prodVector);
       }
-    }
+    });
     return product;
   }
 
@@ -546,15 +553,17 @@ class QuadrupleMatrixSolver extends MatrixSolver {
     // The columns of X become rows, so that the inner loop goes along two arrays, with fewer cache misses
     final Quadruple[][] transposed = transpose(matrixX);
     final Quadruple[][] result = new Quadruple[size][size];
-    final DotProduct dotProduct = new DotProduct();
-    for (int i = 0; i < size; i++) {
-      for (int j = 0; j < size; j++) {
-        dotProduct.startWith(matrixB[i][j]);
-        for (int k = 0; k < size; k++)
-          dotProduct.add(matrix[i][k], transposed[j][k]);
-        result[i][j] = dotProduct.value();
+    Parallel.forEachRange(size, 0, size, (from, to) -> {
+      final DotProduct dotProduct = new DotProduct();
+      for (int i = from; i < to; i++) {
+        for (int j = 0; j < size; j++) {
+          dotProduct.startWith(matrixB[i][j]);
+          for (int k = 0; k < size; k++)
+            dotProduct.add(matrix[i][k], transposed[j][k]);
+          result[i][j] = dotProduct.value();
+        }
       }
-    }
+    });
     return result;
   }
 
@@ -606,21 +615,28 @@ class QuadrupleMatrixSolver extends MatrixSolver {
       final Quadruple[] row_i = luDecomposition[i];
       if (!row_i[i].isZero()) { // To compute some threshold here?
         final Quadruple row_i_i = Quadruple.one().divide(row_i[i]);
-
-        for (int j = i + 1; j < size; j++) {
-          final Quadruple[] row_j = luDecomposition[j];
-          if (!row_j[i].isZero()) {
-            final Quadruple row_j_i = row_j[i].multiply(row_i_i);
-            for (int k = i + 1; k < size; k++) {
-              row_j[k].subtract(Quadruple.multiply(row_i[k], row_j_i));
-            }
-          }
-        }
+        final int column = i;
+        // The rows below the i-th are independent of each other
+        Parallel.forEachRange(size, i + 1, size, (from, to) -> eliminate(row_i, row_i_i, column, from, to));
       } else {
         throwNonInvertibleError();
       }
     }
 
+  }
+
+  /** Subtracts the multiples of the given row from the rows of {@code luDecomposition} from {@code from} (inclusive) to {@code to} (exclusive) */
+  private void eliminate(Quadruple[] row_i, Quadruple row_i_i, int i, int from, int to) {
+    final Quadruple product = new Quadruple();
+    for (int j = from; j < to; j++) {
+      final Quadruple[] row_j = luDecomposition[j];
+      if (!row_j[i].isZero()) {
+        final Quadruple row_j_i = row_j[i].multiply(row_i_i);
+        for (int k = i + 1; k < size; k++) {
+          row_j[k].subtract(product.assign(row_i[k]).multiply(row_j_i));
+        }
+      }
+    }
   }
 
   private void decomposeCholesky() {

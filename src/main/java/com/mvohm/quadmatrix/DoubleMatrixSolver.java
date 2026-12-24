@@ -130,11 +130,17 @@ class DoubleMatrixSolver extends MatrixSolver {
 
     // Copy right hand side with pivoting and scaling
     final double[][] matrixX = scaleAndPermute(matrixB, pivot); // Spoils matrixB, and returns a new array
+    // The columns of X are independent of each other
+    Parallel.forEachRange(size, 0, size, (from, to) -> solveColumns(matrixX, from, to));
+    return matrixX;
+  }
 
+  /** Solves {@code L * U * X = Y} for the columns of X from {@code from} (inclusive) to {@code to} (exclusive) */
+  private void solveColumns(double[][] matrixX, int from, int to) {
     // Solve L*Y = B(piv,:)
     for (int k = 0; k < size; k++) {
       for (int i = k + 1; i < size; i++) {
-        for (int j = 0; j < size; j++) {
+        for (int j = from; j < to; j++) {
           matrixX[i][j] -= matrixX[k][j] * luDecomposition[i][k];
         }
       }
@@ -142,17 +148,15 @@ class DoubleMatrixSolver extends MatrixSolver {
 
     // Solve U * X = Y;
     for (int k = size - 1; k >= 0; k--) {
-      for (int j = 0; j < size; j++) {
+      for (int j = from; j < to; j++) {
         matrixX[k][j] /= luDecomposition[k][k];
       }
       for (int i = 0; i < k; i++) {
-        for (int j = 0; j < size; j++) {
+        for (int j = from; j < to; j++) {
           matrixX[i][j] -= matrixX[k][j] * luDecomposition[i][k];
         }
       }
     }
-
-    return matrixX;
   }
 
   /* ********************************************************************************
@@ -210,13 +214,15 @@ class DoubleMatrixSolver extends MatrixSolver {
    */
   double[][] multiply(double[][] factor) {
     final double[][] product = new double[size][size];
-    final double[] corrections = new double[size];
-    for (int i = 0; i < size; i++) {
-      Arrays.fill(corrections, 0.0);
-      for (int k = 0; k < size; k++) {
-        addProduct(product[i], corrections, matrix[i][k], factor[k]);
+    Parallel.forEachRange(size, 0, size, (from, to) -> {
+      final double[] corrections = new double[size];
+      for (int i = from; i < to; i++) {
+        Arrays.fill(corrections, 0.0);
+        for (int k = 0; k < size; k++) {
+          addProduct(product[i], corrections, matrix[i][k], factor[k]);
+        }
       }
-    }
+    });
     return product;
   }
 
@@ -538,17 +544,19 @@ class DoubleMatrixSolver extends MatrixSolver {
    */
   private double[][] residual(double[][] matrixX, double[][] matrixB) {
     final double[][] result = new double[size][];
-    final double[] errors = new double[size];
-    for (int i = 0; i < size; i++) {
-      final double[] sums = result[i] = new double[size];
-      for (int j = 0; j < size; j++)
-        sums[j] = -matrixB[i][j];
-      Arrays.fill(errors, 0.0);
-      for (int k = 0; k < size; k++)
-        addProductAccurately(sums, errors, matrix[i][k], matrixX[k]);
-      for (int j = 0; j < size; j++)
-        sums[j] += errors[j];
-    }
+    Parallel.forEachRange(size, 0, size, (from, to) -> {
+      final double[] errors = new double[size];
+      for (int i = from; i < to; i++) {
+        final double[] sums = result[i] = new double[size];
+        for (int j = 0; j < size; j++)
+          sums[j] = -matrixB[i][j];
+        Arrays.fill(errors, 0.0);
+        for (int k = 0; k < size; k++)
+          addProductAccurately(sums, errors, matrix[i][k], matrixX[k]);
+        for (int j = 0; j < size; j++)
+          sums[j] += errors[j];
+      }
+    });
     return result;
   }
 
@@ -603,7 +611,7 @@ class DoubleMatrixSolver extends MatrixSolver {
       final double[] row_i = luDecomposition[i];
       if (row_i[i] != 0) { // To compute some threshold here?
         final double row_i_i = 1 / row_i[i];
-
+        // Not in parallel: each step takes too little time to gain from it, even for 400 x 400
         for (int j = i + 1; j < size; j++) {
           final double[] row_j = luDecomposition[j];
           if (row_j[i] != 0) {

@@ -84,6 +84,38 @@ public abstract class Matrix {
   Matrix() {
   }
 
+//==== Parallelism ==============================
+
+  /**
+   * Sets the size of the matrix, starting from which the matrices of all the subclasses perform the most
+   * time-consuming operations in parallel, using the common {@link java.util.concurrent.ForkJoinPool}:
+   * LU-decomposition, solving the equations {@code A * X = B} and the inversion (both simple and accurate),
+   * and the multiplication by a matrix (for {@code DoubleMatrix}, the LU-decomposition takes too little time to gain
+   * from that and is always performed in a single thread). For matrices of smaller sizes, these operations are performed in a single thread.
+   * <br>The results don't depend on the number of threads: each element of the result is computed by the same
+   * operations in the same order. The vector solutions, the Cholesky decomposition and other operations
+   * are always performed in a single thread.
+   * <br>The default threshold is {@value Parallel#DEFAULT_THRESHOLD}. To perform all the operations in a single thread,
+   * set the threshold to {@link Integer#MAX_VALUE}.
+   * <br>The threshold is common for all the threads; the operations that have already started use the previous value.
+   * @param threshold the size of the matrix to start the parallel computations from,
+   * not less than {@value Parallel#MIN_THRESHOLD}, or a value not greater than 0 to set the default threshold
+   * @throws IllegalArgumentException if the threshold is greater than 0 and less than {@value Parallel#MIN_THRESHOLD}
+   * @see #getParallelismThreshold()
+   */
+  public static void setParallelismThreshold(int threshold) {
+    Parallel.setThreshold(threshold);
+  }
+
+  /**
+   * Returns the size of the matrix, starting from which the most time-consuming operations are performed in parallel.
+   * @return the size of the matrix, starting from which the most time-consuming operations are performed in parallel
+   * @see #setParallelismThreshold(int)
+   */
+  public static int getParallelismThreshold() {
+    return Parallel.getThreshold();
+  }
+
 //==== Getting data =============================
 
   /**
