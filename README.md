@@ -44,23 +44,20 @@ The main goal of the project was to provide an opportunity to solve matrix-depen
 
 #### Getting started
 
-The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.7.1. The jar files of both libraries
-are attached to their releases on GitHub ([QuadMatrix](https://github.com/m-vokhm/QuadMatrix/releases),
-[Quadruple](https://github.com/m-vokhm/Quadruple/releases)), they are not published in Maven Central.
-To use them in a Maven project, install the jars to the local repository:
-
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=Quadruple-1.7.1.jar
-    mvn org.apache.maven.plugins:maven-install-plugin:3.1.1:install-file -Dfile=QuadMatrix-1.2.3.jar
-
-and add the dependency (Quadruple is added automatically):
+The library requires Java 17 or later and [Quadruple](https://github.com/m-vokhm/Quadruple) 1.7.1.
+Both are available from Maven Central; add the dependency (Quadruple is added automatically):
 
 ```xml
 <dependency>
-  <groupId>com.mvohm.quadmatrix</groupId>
-  <artifactId>QuadMatrix</artifactId>
+  <groupId>io.github.m-vokhm</groupId>
+  <artifactId>quadmatrix</artifactId>
   <version>1.2.3</version>
 </dependency>
 ```
+
+or, with Gradle, `implementation 'io.github.m-vokhm:quadmatrix:1.2.3'`.
+The jar files of both libraries can also be downloaded from their releases on GitHub
+([QuadMatrix](https://github.com/m-vokhm/QuadMatrix/releases), [Quadruple](https://github.com/m-vokhm/Quadruple/releases)).
 
 The following example solves a system of linear equations with an ill-conditioned matrix:
 
